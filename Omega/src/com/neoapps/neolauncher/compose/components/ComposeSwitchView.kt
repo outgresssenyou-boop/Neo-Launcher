@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -57,7 +60,6 @@ fun ComposeSwitchView(
 ) {
     val (checked, check) = remember { mutableStateOf(isChecked) }
 
-    // TODO expressive
     ListItem(
         modifier = modifier
             .fillMaxWidth()
@@ -107,14 +109,19 @@ fun ComposeSwitchView(
         },
         trailingContent = {
             Switch(
-                modifier = Modifier
-                    .height(24.dp),
                 checked = checked,
                 onCheckedChange = {
                     check(it)
                     onChange(it)
                 },
                 enabled = isEnabled,
+                thumbContent = {
+                    Icon(
+                        imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
             )
         },
     )
