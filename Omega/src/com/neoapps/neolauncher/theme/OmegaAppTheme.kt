@@ -22,7 +22,9 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ import com.neoapps.neolauncher.util.prefs
 import com.neoapps.neolauncher.wallpaper.WallpaperColorsCompat
 import com.neoapps.neolauncher.wallpaper.WallpaperManagerCompat
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OmegaAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -58,7 +61,8 @@ fun OmegaAppTheme(
         style = PaletteStyle.entries[neoTheme.paletteStyle],
     )
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive(),
         colorScheme = when {
             neoTheme.dynamicColor && darkTheme && neoTheme.blackOnDark && minSDK(Build.VERSION_CODES.S)
                  -> dynamicBlackColorScheme(context)

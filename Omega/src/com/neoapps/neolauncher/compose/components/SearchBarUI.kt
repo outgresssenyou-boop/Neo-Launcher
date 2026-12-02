@@ -51,15 +51,18 @@ fun SearchBarUI(
     onBack: () -> Unit = {},
 ) {
     val prefs = NeoPrefs.getInstance()
-    var radius = 16.dp
-    if (prefs.profileWindowCornerRadius.getValue() > -1) {
-        radius = prefs.profileWindowCornerRadius.getValue().dp
+    val radiusPref = prefs.profileWindowCornerRadius.getValue()
+    val shape = if (radiusPref > -1) {
+        RoundedCornerShape(radiusPref.dp)
+    } else {
+        // Material 3 Expressive: search bars use a full pill shape by default
+        RoundedCornerShape(percent = 50)
     }
     Surface(
         modifier = Modifier
             .padding(TOPBAR_PADDING)
             .height(TOPBAR_HEIGHT),
-        shape = RoundedCornerShape(radius),
+        shape = shape,
         shadowElevation = 2.dp
     ) {
         Box(
