@@ -107,14 +107,9 @@ fun IntSeekBarPreference(
                     SliderState(
                         value = currentValue.toFloat(),
                         steps = pref.steps,
-                        valueRange = pref.minValue..pref.maxValue,
-                        onValueChangeFinished = {
-                            pref.setValue(currentValue)
-                            onValueChange(currentValue.toFloat())
-                        },
+                        trackRange = pref.minValue..pref.maxValue,
                     )
                 }
-                sliderState.onValueChange = { currentValue = it.toInt() }
                 LaunchedEffect(currentValue) {
                     if (sliderState.value != currentValue.toFloat()) {
                         sliderState.value = currentValue.toFloat()
@@ -122,6 +117,11 @@ fun IntSeekBarPreference(
                 }
                 Slider(
                     state = sliderState,
+                    onValueChange = { currentValue = it.toInt() },
+                    onValueChangeFinished = {
+                        pref.setValue(currentValue)
+                        onValueChange(currentValue.toFloat())
+                    },
                     modifier = Modifier.weight(1f),
                     enabled = isEnabled,
                     thumb = {
@@ -201,14 +201,9 @@ fun IntSeekBarPreference(
                     SliderState(
                         value = currentValue.toFloat(),
                         steps = pref.steps,
-                        valueRange = pref.minValue.toFloat()..pref.maxValue.toFloat(),
-                        onValueChangeFinished = {
-                            pref.setValue(currentValue)
-                            onValueChange(currentValue.toFloat())
-                        },
+                        trackRange = pref.minValue.toFloat()..pref.maxValue.toFloat(),
                     )
                 }
-                sliderState.onValueChange = { currentValue = it.toInt() }
                 LaunchedEffect(currentValue) {
                     if (sliderState.value != currentValue.toFloat()) {
                         sliderState.value = currentValue.toFloat()
@@ -216,6 +211,11 @@ fun IntSeekBarPreference(
                 }
                 Slider(
                     state = sliderState,
+                    onValueChange = { currentValue = it.toInt() },
+                    onValueChangeFinished = {
+                        pref.setValue(currentValue)
+                        onValueChange(currentValue.toFloat())
+                    },
                     modifier = Modifier.weight(1f),
                     enabled = isEnabled,
                     thumb = {
