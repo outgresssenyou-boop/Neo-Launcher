@@ -32,6 +32,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -243,13 +246,18 @@ fun TwoStatePreference(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Switch(
-                    modifier = Modifier
-                        .height(24.dp),
                     checked = isChecked,
                     onCheckedChange = {
                         onValueChange(it)
                     },
                     enabled = isEnabled,
+                    thumbContent = {
+                        Icon(
+                            imageVector = if (isChecked) Icons.Filled.Check else Icons.Filled.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                 )
             }
         },
