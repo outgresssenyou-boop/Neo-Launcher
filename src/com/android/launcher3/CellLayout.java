@@ -165,6 +165,8 @@ public class CellLayout extends ViewGroup {
     private int mGridColor = 0;
     protected float mSpringLoadedProgress = 0f;
     private float mScrollProgress = 0f;
+    private float m3DShadeProgress = 0f;
+    private final Paint m3DShadePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // When a drag operation is in progress, holds the nearest cell to the touch point
     private final int[] mDragCell = new int[2];
@@ -664,6 +666,18 @@ public class CellLayout extends ViewGroup {
         return 0;
     }
 
+    public void set3DShadeProgress(float shadeProgress) {
+        float clamped = Math.max(-1f, Math.min(1f, shadeProgress));
+        if (Float.compare(clamped, m3DShadeProgress) != 0) {
+            m3DShadeProgress = clamped;
+            invalidate();
+        }
+    }
+
+    public float get3DShadeProgress() {
+        return m3DShadeProgress;
+    }
+
     @Override
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
@@ -677,6 +691,25 @@ public class CellLayout extends ViewGroup {
             }
             bg.drawOverItem(canvas);
             canvas.restore();
+        }
+
+        float absShade = Math.abs(m3DShadeProgress);
+        if (absShade > 0.01f && getWidth() > 0 && getHeight() > 0) {
+            // Subtle SPB Shell 3D depth dimming as the panel turns away from the viewer.
+            int shadowAlpha = Math.min(82, (int) (absShade * 72f));
+            m3DShadePaint.setStyle(Paint.Style.FILL);
+            m3DShadePaint.setColor(Color.argb(shadowAlpha, 4, 8, 18));
+            canvas.drawRect(0, 0, getWidth(), getHeight(), m3DShadePaint);
+
+            // Soft specular rim highlight on the leading edge facing the camera.
+            int rimAlpha = Math.min(68, (int) (absShade * 58f));
+            float rimWidth = Math.max(2f, getResources().getDisplayMetrics().density * 2.5f);
+            m3DShadePaint.setColor(Color.argb(rimAlpha, 195, 222, 255));
+            if (m3DShadeProgress > 0f) {
+                canvas.drawRect(getWidth() - rimWidth, 0, getWidth(), getHeight(), m3DShadePaint);
+            } else {
+                canvas.drawRect(0, 0, rimWidth, getHeight(), m3DShadePaint);
+            }
         }
     }
 

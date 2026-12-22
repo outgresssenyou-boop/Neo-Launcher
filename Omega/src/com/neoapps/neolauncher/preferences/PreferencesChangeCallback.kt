@@ -42,4 +42,8 @@ class PreferencesChangeCallback(val launcher: NeoLauncher) {
     fun restart() {
         launcher.scheduleRestart()
     }
+
+    fun refresh3DEffects() {
+        launcher.refresh3DEffects()
+    }
 }

@@ -136,6 +136,25 @@ class OpenOverviewGestureHandler(context: Context, config: JSONObject?) :
         controller.launcher.stateManager.goToState(LauncherState.EDIT_MODE)
     }
 }
+
+@Keep
+class OpenCarousel3DGestureHandler(context: Context, config: JSONObject?) :
+    GestureHandler(context, config) {
+    override val displayName: String = context.getString(R.string.action_open_carousel_3d)
+    override val displayNameRes: Int = R.string.action_open_carousel_3d
+    override val icon = ContextCompat.getDrawable(context, R.drawable.ic_empty_recents)
+    override val iconResource: Intent.ShortcutIconResource by lazy {
+        Intent.ShortcutIconResource.fromContext(
+            context,
+            R.drawable.ic_empty_recents
+        )
+    }
+    override val requiresForeground = false
+
+    override fun onGestureTrigger(controller: GestureController, view: View?) {
+        controller.launcher.openSpbCarousel3D()
+    }
+}
 @Keep
 class StartAppGestureHandler(context: Context, config: JSONObject?) :
     GestureHandler(context, config) {

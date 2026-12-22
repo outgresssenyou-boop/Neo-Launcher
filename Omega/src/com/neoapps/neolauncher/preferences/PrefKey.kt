@@ -79,6 +79,12 @@ object PrefKey {
     val DESKTOP_STATUS_BAR_HIDE = booleanPreferencesKey("desktop_hide_status_bar")
     val DESKTOP_LOCK_CHANGES = booleanPreferencesKey("desktop_lock")
     val DESKTOP_TASK_BAR_ON_PHONE = booleanPreferencesKey("desktop_task_bar_on_phone")
+    val DESKTOP_3D_EFFECT = stringPreferencesKey("desktop_3d_effect")
+    val DESKTOP_3D_INTENSITY = floatPreferencesKey("desktop_3d_intensity")
+    val DESKTOP_3D_DEPTH_SHADING = booleanPreferencesKey("desktop_3d_depth_shading")
+    val DESKTOP_3D_GYRO_TILT = booleanPreferencesKey("desktop_3d_gyro_tilt")
+    val DESKTOP_3D_CAROUSEL_REFLECTION = booleanPreferencesKey("desktop_3d_carousel_reflection")
+    val DESKTOP_3D_INDICATOR_CAROUSEL = booleanPreferencesKey("desktop_3d_indicator_carousel")
 
     // Dock
     val DOCK_ENABLED = booleanPreferencesKey("dock_enabled")

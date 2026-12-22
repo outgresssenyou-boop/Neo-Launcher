@@ -151,6 +151,8 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverla
 import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverlayTouchProxy;
 import com.google.android.msdl.data.model.MSDLToken;
 import com.neoapps.neolauncher.NeoLauncher;
+import com.neoapps.neolauncher.effects.Workspace3DEffect;
+import com.neoapps.neolauncher.effects.Workspace3DTransformer;
 import com.neoapps.neolauncher.preferences.NeoPrefs;
 
 import java.util.ArrayList;
@@ -522,6 +524,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (ENFORCE_DRAG_EVENT_ORDER) {
             enforceDragParity("onDragStart", 0, 0);
         }
+        resetAllPage3DTransforms();
 
         if (mDragInfo != null && mDragInfo.cell != null) {
             CellLayout layout = (CellLayout) (mDragInfo.cell instanceof LauncherAppWidgetHostView
@@ -1771,14 +1774,48 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     }
 
     private void updatePageScrollValues() {
+        NeoPrefs prefs = NeoPrefs.getInstance();
+        Workspace3DEffect effect = Workspace3DEffect.fromId(prefs.getDesktop3DEffect().getValue());
+        boolean apply3D = effect != Workspace3DEffect.NONE
+                && !workspaceInModalState()
+                && !mIsSwitchingState
+                && !mDragController.isDragging();
+        float intensity = prefs.getDesktop3DIntensity().getValue();
+        boolean depthShading = prefs.getDesktop3DDepthShading().getValue();
+
+        if (apply3D) {
+            setClipChildren(false);
+            setClipToPadding(false);
+        }
+
         int screenCenter = getScrollX() + getMeasuredWidth() / 2;
         for (int i = 0; i < getChildCount(); i++) {
             CellLayout child = (CellLayout) getChildAt(i);
             if (child != null) {
                 float scrollProgress = getScrollProgress(screenCenter, child, i);
                 child.setScrollProgress(scrollProgress);
+                if (apply3D) {
+                    Workspace3DTransformer.applyToPage(
+                            child, scrollProgress, effect, intensity, depthShading);
+                } else {
+                    Workspace3DTransformer.resetPage(child);
+                }
             }
         }
+    }
+
+    public void resetAllPage3DTransforms() {
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child != null) {
+                Workspace3DTransformer.resetPage(child);
+            }
+        }
+    }
+
+    public void refresh3DEffects() {
+        updatePageScrollValues();
+        invalidate();
     }
 
     protected void onAttachedToWindow() {
@@ -1807,6 +1844,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
         super.onLayout(changed, left, top, right, bottom);
         updatePageAlphaValues();
+        updatePageScrollValues();
     }
 
     @Override
@@ -1899,6 +1937,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         mIsSwitchingState = true;
         mTransitionProgress = 0;
 
+        resetAllPage3DTransforms();
         updateChildrenLayersEnabled();
     }
 
@@ -1909,6 +1948,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
         updateChildrenLayersEnabled();
         updateAccessibilityFlags();
+        updatePageScrollValues();
     }
 
     /**

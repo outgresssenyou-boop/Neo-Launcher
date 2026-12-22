@@ -130,6 +130,7 @@ class Config(val context: Context) {
         const val WIDGETS_POPUP = "WIDGETS_POPUP"
         const val EDIT_HOME_POPUP = "EDIT_HOME_POPUP"
         const val SET_HOME_POPUP = "SET_HOME_POPUP"
+        const val CAROUSEL_3D_POPUP = "CAROUSEL_3D_POPUP"
 
         val drawerSortOptions = mutableMapOf(
             SORT_AZ to R.string.title__sort_alphabetical_az,
@@ -185,7 +186,8 @@ class Config(val context: Context) {
             WIDGETS_POPUP to R.string.feed_widget,
             ALL_APPS_POPUP to R.string.all_apps_button_label,
             EDIT_HOME_POPUP to R.string.edit_home_screen,
-            SET_HOME_POPUP to R.string.set_as_home_screen
+            SET_HOME_POPUP to R.string.set_as_home_screen,
+            CAROUSEL_3D_POPUP to R.string.action_open_carousel_3d
         )
 
         fun getCurrentTheme(context: Context): Int {
