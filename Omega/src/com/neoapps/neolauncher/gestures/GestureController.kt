@@ -37,6 +37,7 @@ import com.neoapps.neolauncher.gestures.gestures.SwipeUpDockGesture
 import com.neoapps.neolauncher.gestures.gestures.SwipeUpGesture
 import com.neoapps.neolauncher.gestures.handlers.DesktopBubbleGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.NotificationsOpenGestureHandler
+import com.neoapps.neolauncher.gestures.handlers.OpenCarousel3DGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDashGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDrawerGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenOverlayGestureHandler
@@ -212,6 +213,7 @@ class GestureController(val launcher: NeoLauncher) : TouchController {
                 NotificationsOpenGestureHandler(context, null),
                 OpenOverlayGestureHandler(context, null),
                 OpenOverviewGestureHandler(context, null),
+                OpenCarousel3DGestureHandler(context, null),
                 DesktopBubbleGestureHandler(context, null),
                 StartGlobalSearchGestureHandler(context, null),
                 OpenSettingsGestureHandler(context, null),

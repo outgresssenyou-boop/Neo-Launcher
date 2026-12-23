@@ -73,6 +73,14 @@ fun DesktopPrefsPage() {
         //prefs.desktopWidgetCornerRadius
         prefs.desktopCycleScrolling
     )
+    val effects3DPrefs = listOf(
+        prefs.desktop3DEffect,
+        prefs.desktop3DIntensity,
+        prefs.desktop3DDepthShading,
+        prefs.desktop3DGyroTilt,
+        prefs.desktop3DCarouselReflection,
+        prefs.desktop3DIndicatorCarousel
+    )
     val otherPrefs = listOfNotNull(
         //prefs.desktopHideStatusBar,
         prefs.desktopAllowEmptyScreens,
@@ -102,6 +110,14 @@ fun DesktopPrefsPage() {
                 PreferenceGroup(
                     stringResource(id = R.string.cat_desktop_grid),
                     prefs = gridPrefs,
+                    onPrefDialog = onPrefDialog
+                )
+            }
+
+            item {
+                PreferenceGroup(
+                    stringResource(id = R.string.cat_desktop_3d_effects),
+                    prefs = effects3DPrefs,
                     onPrefDialog = onPrefDialog
                 )
             }

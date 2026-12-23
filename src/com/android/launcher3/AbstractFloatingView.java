@@ -79,6 +79,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
             TYPE_ONE_GRID_MIGRATION_EDU,
             // Edited
             TYPE_SETTINGS_SHEET,
+            TYPE_SPB_CAROUSEL,
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface FloatingViewType {}
@@ -110,6 +111,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
     public static final int TYPE_ONE_GRID_MIGRATION_EDU = 1 << 23;
     // Edited
     public static final int TYPE_SETTINGS_SHEET = 1 << 24;
+    public static final int TYPE_SPB_CAROUSEL = 1 << 25;
 
     // Edited
     public static final int TYPE_ALL = TYPE_FOLDER | TYPE_ACTION_POPUP
@@ -120,7 +122,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
             | TYPE_TASKBAR_EDUCATION_DIALOG | TYPE_TASKBAR_ALL_APPS | TYPE_OPTIONS_POPUP_DIALOG
             | TYPE_ADD_TO_HOME_CONFIRMATION | TYPE_TASKBAR_OVERLAY_PROXY
             | TYPE_TASKBAR_PINNING_POPUP | TYPE_PIN_IME_POPUP | TYPE_ONE_GRID_MIGRATION_EDU
-            | TYPE_SETTINGS_SHEET;
+            | TYPE_SETTINGS_SHEET | TYPE_SPB_CAROUSEL;
 
     // Edited
     // Type of popups which should be kept open during launcher rebind

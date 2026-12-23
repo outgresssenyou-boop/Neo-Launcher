@@ -733,4 +733,31 @@
     <string name="search_provider_search_url">Search URL</string>
     <string name="search_provider_suggestion_url">Suggestion URL</string>
     <string name="search_provider_url_hint">Use %s in place of the search term</string>
+
+    <!-- SPB 3D Effects -->
+    <string name="cat_desktop_3d_effects">3D Effects (SPB Shell 3D)</string>
+    <string name="title_desktop_3d_effect">3D Page Transition</string>
+    <string name="title_desktop_3d_intensity">3D Effect Intensity</string>
+    <string name="title_desktop_3d_depth_shading">3D Depth Lighting</string>
+    <string name="summary_desktop_3d_depth_shading">Add directional shadow and edge highlight as pages rotate in 3D</string>
+    <string name="title_desktop_3d_gyro_tilt">3D Gyroscope Tilt</string>
+    <string name="summary_desktop_3d_gyro_tilt">Subtly tilt the home screen and 3D carousel with device motion</string>
+    <string name="title_desktop_3d_carousel_reflection">3D Carousel Floor Reflection</string>
+    <string name="summary_desktop_3d_carousel_reflection">Show mirror reflections beneath panels in 3D Carousel mode</string>
+    <string name="title_desktop_3d_indicator_carousel">Tap Page Indicator for 3D Carousel</string>
+    <string name="summary_desktop_3d_indicator_carousel">Open the SPB 3D Carousel by tapping the home screen page dots</string>
+    <string name="effect_3d_spb_carousel">SPB 3D Carousel</string>
+    <string name="effect_3d_cube_outside">3D Cube (Outside)</string>
+    <string name="effect_3d_cube_inside">3D Cube (Inside)</string>
+    <string name="effect_3d_cylinder">3D Cylinder</string>
+    <string name="effect_3d_turntable">3D Turntable</string>
+    <string name="effect_3d_depth_stack">3D Depth Stack</string>
+    <string name="effect_3d_flip">3D Flip</string>
+    <string name="effect_3d_none">None (Standard)</string>
+    <string name="action_open_carousel_3d">3D Carousel</string>
+    <string name="carousel_3d_page_label">Panel %1$d / %2$d</string>
+    <string name="carousel_3d_page_home_label">★ Home %1$d / %2$d</string>
+    <string name="carousel_3d_set_home">Set Home</string>
+    <string name="carousel_3d_auto_spin">Spin</string>
+    <string name="carousel_3d_close">Close</string>
 </resources>

@@ -251,6 +251,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
                 LAUNCHER_ALL_APPS_TAP_OR_LONGPRESS,
                 OptionsPopupView::enterAllApps));
         }
+        if (selectedOptions.contains(Config.CAROUSEL_3D_POPUP)) {
+            options.add(new OptionItem(launcher,
+                    R.string.action_open_carousel_3d,
+                    R.drawable.ic_empty_recents,
+                    IGNORE,
+                    OptionsPopupView::openCarousel3D));
+        }
         options.add(new OptionItem(launcher,
                 R.string.settings_button_text,
                 R.drawable.ic_setting,
@@ -267,6 +274,15 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
         launcher.getStatsLogManager().keyboardStateManager().setLaunchedFromA11y(true);
         launcher.getStateManager().goToState(ALL_APPS);
         return true;
+    }
+
+    public static boolean openCarousel3D(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        if (launcher instanceof NeoLauncher) {
+            ((NeoLauncher) launcher).openSpbCarousel3D();
+            return true;
+        }
+        return false;
     }
 
     private static boolean enterHomeGardening(View view) {

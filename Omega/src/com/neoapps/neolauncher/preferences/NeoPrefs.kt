@@ -51,9 +51,11 @@ import com.neoapps.neolauncher.dash.actionprovider.ManageVolume
 import com.neoapps.neolauncher.dash.controlprovider.MobileData
 import com.neoapps.neolauncher.dash.controlprovider.Wifi
 import com.neoapps.neolauncher.dash.dashProviderOptions
+import com.neoapps.neolauncher.effects.Workspace3DEffect
 import com.neoapps.neolauncher.gestures.BlankGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.DesktopBubbleGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.NotificationsOpenGestureHandler
+import com.neoapps.neolauncher.gestures.handlers.OpenCarousel3DGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDashGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDrawerGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenOverviewGestureHandler
@@ -112,6 +114,7 @@ class NeoPrefs private constructor(val context: Context) {
     val reloadGrid = { onChangeCallback?.reloadGrid() }
     val reloadAll = { reloadModel(); reloadGrid() }
     val reloadTabs = { onChangeCallback?.reloadTabs() }
+    val refresh3DEffects = { onChangeCallback?.refresh3DEffects() }
 
     inline fun withChangeCallback(
         crossinline callback: (PreferencesChangeCallback) -> Unit,
@@ -266,6 +269,7 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = setOf(
             Config.WALLPAPER_POPUP,
             Config.WIDGETS_POPUP,
+            Config.CAROUSEL_3D_POPUP,
             Config.ALL_APPS_POPUP,
         ),
         entries = Config.popupOptions,
@@ -559,6 +563,63 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DESKTOP_DEFAULT_PAGE,
         titleId = R.string.default_home_screen,
         defaultValue = 0,
+        onChange = { },
+    )
+
+    val desktop3DEffect = StringSelectionPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_EFFECT,
+        titleId = R.string.title_desktop_3d_effect,
+        defaultValue = Workspace3DEffect.SPB_CAROUSEL.id,
+        entries = Workspace3DEffect.entriesMap(context),
+        onChange = { refresh3DEffects() },
+    )
+
+    val desktop3DIntensity = FloatPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_INTENSITY,
+        titleId = R.string.title_desktop_3d_intensity,
+        defaultValue = 1.0f,
+        minValue = 0.3f,
+        maxValue = 1.5f,
+        steps = 24,
+        specialOutputs = { "${(it * 100).roundToInt()}%" },
+        onChange = { refresh3DEffects() },
+    )
+
+    val desktop3DDepthShading = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_DEPTH_SHADING,
+        titleId = R.string.title_desktop_3d_depth_shading,
+        summaryId = R.string.summary_desktop_3d_depth_shading,
+        defaultValue = true,
+        onChange = { refresh3DEffects() },
+    )
+
+    val desktop3DGyroTilt = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_GYRO_TILT,
+        titleId = R.string.title_desktop_3d_gyro_tilt,
+        summaryId = R.string.summary_desktop_3d_gyro_tilt,
+        defaultValue = true,
+        onChange = { refresh3DEffects() },
+    )
+
+    val desktop3DCarouselReflection = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_CAROUSEL_REFLECTION,
+        titleId = R.string.title_desktop_3d_carousel_reflection,
+        summaryId = R.string.summary_desktop_3d_carousel_reflection,
+        defaultValue = true,
+        onChange = { },
+    )
+
+    val desktop3DIndicatorCarousel = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_3D_INDICATOR_CAROUSEL,
+        titleId = R.string.title_desktop_3d_indicator_carousel,
+        summaryId = R.string.summary_desktop_3d_indicator_carousel,
+        defaultValue = true,
         onChange = { },
     )
 
@@ -1267,7 +1328,7 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.gesture_pinch_in,
         dataStore = dataStore,
         key = PrefKey.GESTURES_PINCH_IN,
-        defaultValue = OpenOverviewGestureHandler(context, null).toString(),
+        defaultValue = OpenCarousel3DGestureHandler(context, null).toString(),
     )
 
     var gesturePinchOut = GesturePref(

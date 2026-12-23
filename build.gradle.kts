@@ -224,6 +224,9 @@ extensions.configure<ApplicationExtension> {
             aidl.directories.add("Omega/aidl")
             manifest.srcFile("Omega/AndroidManifest.xml")
         }
+        named("test") {
+            kotlin.directories.add("Omega/test")
+        }
     }
 
     lint {

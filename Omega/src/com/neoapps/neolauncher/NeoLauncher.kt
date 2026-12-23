@@ -74,6 +74,8 @@ import com.android.launcher3.util.RunnableList
 import com.android.launcher3.util.TouchController
 import com.android.launcher3.views.OptionsPopupView
 import com.android.systemui.plugins.shared.LauncherOverlayManager
+import com.neoapps.neolauncher.effects.SpbCarousel3DView
+import com.neoapps.neolauncher.effects.Workspace3DTiltController
 import com.neoapps.neolauncher.gestures.GestureController
 import com.neoapps.neolauncher.gestures.PinchGestureController
 import com.neoapps.neolauncher.gestures.VerticalSwipeGestureController
@@ -102,6 +104,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     val allApps = ArrayList<AppInfo>()
     private val hiddenApps = ArrayList<AppInfo>()
     val gestureController by lazy { GestureController(this) }
+    val tiltController by lazy { Workspace3DTiltController(this) }
     private lateinit var themeOverride: ThemeOverride
     private val themeSet: ThemeOverride.ThemeSet get() = ThemeOverride.Settings()
     val optionsView by lazy { findViewById<OptionsPopupView<Launcher>>(R.id.options_view)!! }
@@ -193,6 +196,13 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
         workspace?.addPageSwitchListener {
             updateSetHomeButtonState()
+        }
+
+        val pageIndicatorView = findViewById<View>(R.id.page_indicator)
+        pageIndicatorView?.setOnClickListener {
+            if (prefs.desktop3DIndicatorCarousel.getValue() && isInState(LauncherState.NORMAL)) {
+                openSpbCarousel3D()
+            }
         }
     }
 
@@ -517,11 +527,14 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
             }
         })
         paused = false
+        tiltController.setActive(true)
+        workspace?.refresh3DEffects()
     }
 
     override fun onPause() {
         super.onPause()
         paused = true
+        tiltController.setActive(false)
     }
 
     override fun onStop() {
@@ -530,7 +543,17 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
     override fun onDestroy() {
         super.onDestroy()
+        tiltController.setActive(false)
         prefs.unregisterCallback()
+    }
+
+    fun openSpbCarousel3D() {
+        SpbCarousel3DView.show(this)
+    }
+
+    fun refresh3DEffects() {
+        tiltController.refreshFromPreferences()
+        workspace?.refresh3DEffects()
     }
 
     override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
