@@ -273,12 +273,20 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         val h = height.toFloat()
         if (w <= 4f || h <= 4f) return
 
-        // 1. Optional frosted translucent widget backing (0% solid -> 100% fully transparent)
+        val layout = HtcArtRenderer.computeClockShellLayout(w, h, density)
+        val shell = layout.shell
+
+        // 1. Optional frosted translucent widget backing locked to the golden-ratio shell
         val transparency = HtcWeatherRepository.currentTransparency()
         val bgAlpha = ((1f - transparency) * 195f).roundToInt().coerceIn(0, 210)
         if (bgAlpha > 2) {
             val inset = 2f * density
-            bgRect.set(inset, inset, w - inset, h - inset)
+            bgRect.set(
+                shell.left + inset,
+                shell.top + inset,
+                shell.right - inset,
+                shell.bottom - inset,
+            )
             bgPaint.color = Color.argb(bgAlpha, 14, 20, 30)
             canvas.drawRoundRect(bgRect, 20f * density, 20f * density, bgPaint)
             bgPaint.style = Paint.Style.STROKE
@@ -288,40 +296,39 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
             bgPaint.style = Paint.Style.FILL
         }
 
-        val padH = (w * 0.04f).coerceIn(6f * density, 16f * density)
-        val padTop = (h * 0.03f).coerceIn(4f * density, 12f * density)
-        val infoBarH = (h * 0.25f).coerceIn(42f * density, 68f * density)
-        val clockAvailH = (h - padTop - infoBarH).coerceAtLeast(h * 0.56f)
-        val clockAvailW = (w - padH * 2f).coerceAtLeast(w * 0.6f)
-
-        val pair = HtcArtRenderer.computeClockPairBounds(padH, padTop, clockAvailW, clockAvailH)
-        clockHitRect.set(pair.leftCard.left, pair.leftCard.top, pair.rightCard.right, pair.rightCard.bottom)
+        clockHitRect.set(
+            layout.leftCard.left,
+            layout.leftCard.top,
+            layout.rightCard.right,
+            layout.rightCard.bottom,
+        )
 
         // 2. Draw left (HH) and right (mm) mechanical 3D split-flap cards
-        drawFlipCard(canvas, hourState, pair.leftCard)
-        drawFlipCard(canvas, minuteState, pair.rightCard)
+        drawFlipCard(canvas, hourState, layout.leftCard)
+        drawFlipCard(canvas, minuteState, layout.rightCard)
 
         // 3. Draw overlapping 3D weather illustration straddling lower center
-        val heroW = (pair.pairWidth * 0.42f).coerceAtLeast(64f * density)
+        val heroW = (layout.pairWidth * 0.40f).coerceAtLeast(64f * density)
         val heroH = heroW * (162f / 240f)
-        val heroCx = (pair.leftCard.right + pair.rightCard.left) * 0.5f
-        val heroTop = pair.leftCard.bottom - heroH * 0.46f
+        val heroCx = (layout.leftCard.right + layout.rightCard.left) * 0.5f
+        val heroTop = layout.leftCard.bottom - heroH * 0.44f
         weatherRect.set(heroCx - heroW * 0.5f, heroTop, heroCx + heroW * 0.5f, heroTop + heroH)
         weatherHeroBitmap?.takeIf { !it.isRecycled }?.let { bmp ->
             canvas.drawBitmap(bmp, null, weatherRect, bitmapPaint)
         }
 
-        // 4. Lower info bar (Left: place + date, Right: temp + weather summary)
-        val infoTop = (pair.leftCard.bottom + 2f * density).coerceAtMost(h - infoBarH)
-        val infoBottom = h - (6f * density).coerceAtMost(h * 0.04f)
-        val textLeft = padH + 4f * density
-        val textRight = w - padH - 4f * density
-        val lineMidY = infoTop + (infoBottom - infoTop) * 0.46f
-        val lineBotY = infoTop + (infoBottom - infoTop) * 0.86f
+        // 4. Lower info bar tightly seated right below the flip cards inside the shell
+        val infoTop = layout.infoTop
+        val infoBottom = layout.infoBottom
+        val infoBarH = (infoBottom - infoTop).coerceAtLeast(28f * density)
+        val textLeft = shell.left + layout.padH + 4f * density
+        val textRight = shell.right - layout.padH - 4f * density
+        val lineMidY = infoTop + infoBarH * 0.46f
+        val lineBotY = infoTop + infoBarH * 0.88f
 
-        val placeSize = (infoBarH * 0.34f).coerceIn(12f * density, 19f * density)
-        val subSize = (infoBarH * 0.25f).coerceIn(10f * density, 13.5f * density)
-        val tempSize = (infoBarH * 0.48f).coerceIn(16f * density, 26f * density)
+        val placeSize = (infoBarH * 0.36f).coerceIn(12f * density, 18f * density)
+        val subSize = (infoBarH * 0.26f).coerceIn(10f * density, 13f * density)
+        val tempSize = (infoBarH * 0.50f).coerceIn(16f * density, 24f * density)
 
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)

@@ -65,6 +65,70 @@ object HtcArtRenderer {
         val cardHeight: Float get() = leftCard.height
     }
 
+    data class ClockShellLayout(
+        val shell: CardBounds,
+        val leftCard: CardBounds,
+        val rightCard: CardBounds,
+        val infoTop: Float,
+        val infoBottom: Float,
+        val padH: Float,
+    ) {
+        val pairWidth: Float get() = rightCard.right - leftCard.left
+    }
+
+    /**
+     * Computes a golden-ratio widget shell centered inside [w] × [h] so the
+     * translucent backdrop, 454:256 flip-card pair, overlapping 3D weather art,
+     * and lower info bar always stay tightly proportioned regardless of tall
+     * (4×4/4×5) or wide (5×2) widget spans.
+     */
+    internal fun computeClockShellLayout(
+        w: Float,
+        h: Float,
+        density: Float,
+    ): ClockShellLayout {
+        val safeW = w.coerceAtLeast(1f)
+        val safeH = h.coerceAtLeast(1f)
+        val d = density.coerceAtLeast(1f)
+        val padH = (safeW * 0.036f).coerceIn(8f * d, 14f * d)
+        val padTop = (10f * d).coerceAtMost(safeH * 0.08f)
+        val padBottom = (8f * d).coerceAtMost(safeH * 0.06f)
+        val infoBarH = (safeW * 0.16f).coerceIn(44f * d, 62f * d).coerceAtMost(safeH * 0.32f)
+
+        val availClockW = (safeW - padH * 2f).coerceAtLeast(1f)
+        val availClockH = (safeH - padTop - padBottom - infoBarH).coerceAtLeast(1f)
+        val pair = computeClockPairBounds(0f, 0f, availClockW, availClockH)
+
+        val shellW = (pair.pairWidth + padH * 2f).coerceAtMost(safeW)
+        val shellH = (padTop + pair.cardHeight + infoBarH + padBottom).coerceAtMost(safeH)
+        val shellLeft = (safeW - shellW) * 0.5f
+        val shellTop = (safeH - shellH) * 0.5f
+        val shell = CardBounds(shellLeft, shellTop, shellLeft + shellW, shellTop + shellH)
+
+        val cardStartX = shellLeft + (shellW - pair.pairWidth) * 0.5f
+        val cardTop = shellTop + padTop
+        val cardW = pair.leftCard.width
+        val cardH = pair.cardHeight
+        val gap = pair.rightCard.left - pair.leftCard.right
+        val leftCard = CardBounds(cardStartX, cardTop, cardStartX + cardW, cardTop + cardH)
+        val rightCard = CardBounds(
+            cardStartX + cardW + gap,
+            cardTop,
+            cardStartX + cardW * 2f + gap,
+            cardTop + cardH,
+        )
+        val infoTop = cardTop + cardH + 2f * d
+        val infoBottom = shell.bottom - padBottom
+        return ClockShellLayout(
+            shell = shell,
+            leftCard = leftCard,
+            rightCard = rightCard,
+            infoTop = infoTop,
+            infoBottom = infoBottom,
+            padH = padH,
+        )
+    }
+
     /**
      * Computes exact portrait-locked (220:256 per card, 14px-proportional gap)
      * left/right flip card rects centered inside [availW] × [availH].

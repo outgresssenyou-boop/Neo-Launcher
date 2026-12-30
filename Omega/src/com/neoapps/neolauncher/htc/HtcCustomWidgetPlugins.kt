@@ -54,7 +54,7 @@ class HtcFlipClockWidgetPlugin(
         if (info is CustomAppWidgetProviderInfo) {
             info.noPadding = true
             info.spanX = 4
-            info.spanY = 4
+            info.spanY = 3
             info.minSpanX = 3
             info.minSpanY = 2
             info.maxSpanX = 6
