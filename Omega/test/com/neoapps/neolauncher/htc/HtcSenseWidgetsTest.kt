@@ -122,4 +122,17 @@ class HtcSenseWidgetsTest {
         assertEquals("藤井寺", findHtcPlaceById("unknown").label)
         assertEquals("東京", findHtcPlaceById("tokyo").label)
     }
+
+    @Test
+    fun clockShellLayoutCompactsVerticallyOnTallContainers() {
+        val density = 3f
+        val layout = HtcArtRenderer.computeClockShellLayout(1080f, 1200f, density)
+        val expectedCardAspect = HtcArtRenderer.CARD_W.toFloat() / HtcArtRenderer.CARD_H.toFloat()
+        assertEquals(expectedCardAspect, layout.leftCard.width / layout.leftCard.height, 0.005f)
+        // Shell must NOT stretch to full 1200px tall; it stays compact and centered vertically
+        assertTrue(layout.shell.height < 900f)
+        assertEquals(layout.shell.top, 1200f - layout.shell.bottom, 1f)
+        // Info bar stays tightly below cards
+        assertTrue(layout.infoBottom - layout.infoTop < 210f)
+    }
 }
