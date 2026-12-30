@@ -159,7 +159,13 @@ public class DatabaseWidgetPreviewLoader {
         Drawable drawable = null;
         if (info.previewImage != 0) {
             try {
-                drawable = info.loadPreviewImage(mContext, 0);
+                if (info instanceof com.android.launcher3.widget.custom.CustomAppWidgetProviderInfo
+                        customInfo && customInfo.isLauncherOwnedCustomWidget()) {
+                    drawable = androidx.core.content.ContextCompat.getDrawable(
+                            mContext, info.previewImage);
+                } else {
+                    drawable = info.loadPreviewImage(mContext, 0);
+                }
             } catch (OutOfMemoryError e) {
                 Log.w(TAG, "Error loading widget preview for: " + info.provider, e);
                 // During OutOfMemoryError, the previous heap stack is not affected. Catching

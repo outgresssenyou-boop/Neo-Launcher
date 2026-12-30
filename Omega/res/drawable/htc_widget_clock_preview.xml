@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="240dp"
+    android:viewportWidth="320"
+    android:viewportHeight="240">
+
+    <!-- Subtle translucent glass backdrop -->
+    <path
+        android:fillColor="#44101622"
+        android:pathData="M24,0 L296,0 Q320,0 320,24 L320,216 Q320,240 296,240 L24,240 Q0,240 0,216 L0,24 Q0,0 24,0 Z" />
+
+    <!-- Left flip card drop shadow + stacked sheets -->
+    <path
+        android:fillColor="#40000000"
+        android:pathData="M42,24 L144,24 Q154,24 154,34 L154,154 Q154,164 144,164 L42,164 Q32,164 32,154 L32,34 Q32,24 42,24 Z" />
+    <path
+        android:fillColor="#DCE1E8"
+        android:pathData="M41,20 L143,20 Q153,20 153,30 L153,150 Q153,160 143,160 L41,160 Q31,160 31,150 L31,30 Q31,20 41,20 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#40000000"
+        android:strokeWidth="1.2"
+        android:pathData="M40,16 L142,16 Q152,16 152,26 L152,146 Q152,156 142,156 L40,156 Q30,156 30,146 L30,26 Q30,16 40,16 Z" />
+
+    <!-- Right flip card drop shadow + stacked sheets -->
+    <path
+        android:fillColor="#40000000"
+        android:pathData="M178,24 L280,24 Q290,24 290,34 L290,154 Q290,164 280,164 L178,164 Q168,164 168,154 L168,34 Q168,24 178,24 Z" />
+    <path
+        android:fillColor="#DCE1E8"
+        android:pathData="M177,20 L279,20 Q289,20 289,30 L289,150 Q289,160 279,160 L177,160 Q167,160 167,150 L167,30 Q167,20 177,20 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#40000000"
+        android:strokeWidth="1.2"
+        android:pathData="M176,16 L278,16 Q288,16 288,26 L288,146 Q288,156 278,156 L176,156 Q166,156 166,146 L166,26 Q166,16 176,16 Z" />
+
+    <!-- Stylized "10" on left card -->
+    <path
+        android:fillColor="#16181C"
+        android:pathData="M60,48 L72,48 L72,124 L60,124 Z" />
+    <path
+        android:fillColor="#16181C"
+        android:pathData="M90,48 L120,48 Q130,48 130,58 L130,114 Q130,124 120,124 L90,124 Q80,124 80,114 L80,58 Q80,48 90,48 Z M92,60 L92,112 L118,112 L118,60 Z" />
+
+    <!-- Stylized "08" on right card -->
+    <path
+        android:fillColor="#16181C"
+        android:pathData="M188,48 L216,48 Q226,48 226,58 L226,114 Q226,124 216,124 L188,124 Q178,124 178,114 L178,58 Q178,48 188,48 Z M190,60 L190,112 L214,112 L214,60 Z" />
+    <path
+        android:fillColor="#16181C"
+        android:pathData="M242,48 L268,48 Q278,48 278,58 L278,78 Q278,84 271,86 Q278,88 278,94 L278,114 Q278,124 268,124 L242,124 Q232,124 232,114 L232,94 Q232,88 239,86 Q232,84 232,78 L232,58 Q232,48 242,48 Z M244,60 L244,78 L266,78 L266,60 Z M244,92 L244,112 L266,112 L266,92 Z" />
+
+    <!-- Center split seams & hinges -->
+    <path android:fillColor="#B812161C" android:pathData="M31,85 L151,85 L151,87.5 L31,87.5 Z" />
+    <path android:fillColor="#B812161C" android:pathData="M167,85 L287,85 L287,87.5 L167,87.5 Z" />
+    <path android:fillColor="#66707A" android:pathData="M29,78 L36,78 L36,94 L29,94 Z" />
+    <path android:fillColor="#66707A" android:pathData="M146,78 L153,78 L153,94 L146,94 Z" />
+    <path android:fillColor="#66707A" android:pathData="M165,78 L172,78 L172,94 L165,94 Z" />
+    <path android:fillColor="#66707A" android:pathData="M282,78 L289,78 L289,94 L282,94 Z" />
+
+    <!-- Overlapping 3D sun & fluffy cloud -->
+    <path
+        android:fillColor="#FFCA28"
+        android:pathData="M178,118 A20,20 0 1,0 178,158 A20,20 0 1,0 178,118 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M126,180 L194,180 Q208,180 208,167 Q208,155 196,154 Q193,138 176,138 Q163,138 157,147 Q152,143 144,143 Q130,143 128,156 Q116,158 116,169 Q116,180 126,180 Z" />
+
+    <!-- Info bar accents -->
+    <path android:fillColor="#E6FFFFFF" android:pathData="M28,196 L104,196 L104,205 L28,205 Z" />
+    <path android:fillColor="#99DCE8F8" android:pathData="M28,212 L88,212 L88,219 L28,219 Z" />
+    <path android:fillColor="#E6FFFFFF" android:pathData="M250,192 L292,192 L292,206 L250,206 Z" />
+    <path android:fillColor="#99DCE8F8" android:pathData="M214,212 L292,212 L292,219 L214,219 Z" />
+</vector>

@@ -105,8 +105,16 @@ public class WidgetManagerHelper {
         }
 
         try {
-            return mAppWidgetManager.getInstalledProvidersForPackage(
-                    packageUser.mPackageName, packageUser.mUser);
+            List<AppWidgetProviderInfo> installed = new java.util.ArrayList<>(
+                    mAppWidgetManager.getInstalledProvidersForPackage(
+                            packageUser.mPackageName, packageUser.mUser));
+            if (mContext.getPackageName().equals(packageUser.mPackageName)) {
+                CustomWidgetManager.INSTANCE.get(mContext).stream()
+                        .filter(info -> packageUser.mPackageName.equals(
+                                info.provider.getPackageName()))
+                        .forEach(installed::add);
+            }
+            return installed;
         } catch (IllegalStateException e) {
             // b/277189566: Launcher will load the widget when it gets the user-unlock event.
             // If exception is thrown because of device is locked, it means a race condition occurs

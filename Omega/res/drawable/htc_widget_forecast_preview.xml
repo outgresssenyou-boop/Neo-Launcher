@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="148dp"
+    android:viewportWidth="320"
+    android:viewportHeight="148">
+
+    <!-- Translucent glass card -->
+    <path
+        android:fillColor="#66101622"
+        android:strokeColor="#40FFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M20,2 L300,2 Q318,2 318,20 L318,128 Q318,146 300,146 L20,146 Q2,146 2,128 L2,20 Q2,2 20,2 Z" />
+
+    <!-- Header bar -->
+    <path android:fillColor="#F0FFFFFF" android:pathData="M22,18 L92,18 L92,28 L22,28 Z" />
+    <path android:fillColor="#B0DCE8F8" android:pathData="M212,19 L298,19 L298,27 L212,27 Z" />
+    <path android:fillColor="#44FFFFFF" android:pathData="M20,38 L300,38 L300,39.5 L20,39.5 Z" />
+
+    <!-- Column 1: Sunny -->
+    <path android:fillColor="#E0FFFFFF" android:pathData="M38,48 L70,48 L70,55 L38,55 Z" />
+    <path android:fillColor="#FFCA28" android:pathData="M54,66 A13,13 0 1,0 54,92 A13,13 0 1,0 54,66 Z" />
+    <path android:fillColor="#F0FFFFFF" android:pathData="M36,104 L72,104 L72,111 L36,111 Z" />
+    <path android:fillColor="#98DAFF" android:pathData="M43,119 L65,119 L65,125 L43,125 Z" />
+
+    <!-- Column 2: Partly cloudy -->
+    <path android:fillColor="#E0FFFFFF" android:pathData="M110,48 L142,48 L142,55 L110,55 Z" />
+    <path android:fillColor="#FFCA28" android:pathData="M134,64 A10,10 0 1,0 134,84 A10,10 0 1,0 134,64 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M108,92 L144,92 Q151,92 151,85 Q151,78 144,78 Q142,70 132,70 Q124,70 121,76 Q112,76 111,83 Q104,84 104,89 Q104,92 108,92 Z" />
+    <path android:fillColor="#F0FFFFFF" android:pathData="M108,104 L144,104 L144,111 L108,111 Z" />
+    <path android:fillColor="#98DAFF" android:pathData="M115,119 L137,119 L137,125 L115,125 Z" />
+
+    <!-- Column 3: Rain -->
+    <path android:fillColor="#E0FFFFFF" android:pathData="M182,48 L214,48 L214,55 L182,55 Z" />
+    <path android:fillColor="#90A4AE" android:pathData="M180,86 L216,86 Q223,86 223,79 Q223,72 216,72 Q214,64 204,64 Q196,64 193,70 Q184,70 183,77 Q176,78 176,83 Q176,86 180,86 Z" />
+    <path android:fillColor="#4FC3F7" android:pathData="M188,89 L191,89 L189,96 L186,96 Z" />
+    <path android:fillColor="#4FC3F7" android:pathData="M199,89 L202,89 L200,96 L197,96 Z" />
+    <path android:fillColor="#4FC3F7" android:pathData="M210,89 L213,89 L211,96 L208,96 Z" />
+    <path android:fillColor="#F0FFFFFF" android:pathData="M180,104 L216,104 L216,111 L180,111 Z" />
+    <path android:fillColor="#98DAFF" android:pathData="M187,119 L209,119 L209,125 L187,125 Z" />
+
+    <!-- Column 4: Cloudy -->
+    <path android:fillColor="#E0FFFFFF" android:pathData="M254,48 L286,48 L286,55 L254,55 Z" />
+    <path android:fillColor="#E0EBF5" android:pathData="M252,90 L288,90 Q295,90 295,83 Q295,76 288,76 Q286,68 276,68 Q268,68 265,74 Q256,74 255,81 Q248,82 248,87 Q248,90 252,90 Z" />
+    <path android:fillColor="#F0FFFFFF" android:pathData="M252,104 L288,104 L288,111 L252,111 Z" />
+    <path android:fillColor="#98DAFF" android:pathData="M259,119 L281,119 L281,125 L259,125 Z" />
+</vector>

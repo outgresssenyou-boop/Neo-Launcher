@@ -623,6 +623,73 @@ class NeoPrefs private constructor(val context: Context) {
         onChange = { },
     )
 
+    val htcPlaceId = StringSelectionPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_HTC_PLACE_ID,
+        titleId = R.string.title_desktop_htc_place,
+        defaultValue = com.neoapps.neolauncher.htc.HTC_DEFAULT_PLACE_ID,
+        entries = com.neoapps.neolauncher.htc.htcPlaceEntriesMap(),
+        onChange = {
+            com.neoapps.neolauncher.htc.HtcWeatherRepository.onLocationChanged(context)
+        },
+    )
+
+    val htcWidgetTransparency = FloatPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_HTC_TRANSPARENCY,
+        titleId = R.string.title_desktop_htc_transparency,
+        defaultValue = 0.80f,
+        minValue = 0.0f,
+        maxValue = 1.0f,
+        steps = 20,
+        specialOutputs = { "${(it * 100).roundToInt()}%" },
+        onChange = {
+            com.neoapps.neolauncher.htc.HtcWeatherRepository.notifyAppearanceChanged()
+        },
+    )
+
+    val htcTapEffect = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_HTC_TAP_EFFECT,
+        titleId = R.string.title_desktop_htc_tap_effect,
+        summaryId = R.string.summary_desktop_htc_tap_effect,
+        defaultValue = true,
+        onChange = { },
+    )
+
+    val htcUnlockEffect = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_HTC_UNLOCK_EFFECT,
+        titleId = R.string.title_desktop_htc_unlock_effect,
+        summaryId = R.string.summary_desktop_htc_unlock_effect,
+        defaultValue = true,
+        onChange = { },
+    )
+
+    val htcPreviewEffect: StringSelectionPref = StringSelectionPref(
+        dataStore = dataStore,
+        key = PrefKey.DESKTOP_HTC_PREVIEW_EFFECT,
+        titleId = R.string.title_desktop_htc_preview_effect,
+        defaultValue = com.neoapps.neolauncher.htc.HtcWeatherScene.PREVIEW_NONE_ID,
+        entries = com.neoapps.neolauncher.htc.HtcWeatherScene.previewEntriesMap(context),
+        onChange = {
+            val selectedId = htcPreviewEffect.getValue()
+            val scene = com.neoapps.neolauncher.htc.HtcWeatherScene.fromId(selectedId)
+            if (scene != null) {
+                com.neoapps.neolauncher.htc.HtcWeatherRepository.requestPreviewScene(scene)
+                htcPreviewEffect.setValue(
+                    com.neoapps.neolauncher.htc.HtcWeatherScene.PREVIEW_NONE_ID,
+                )
+                val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {
+                    addCategory(android.content.Intent.CATEGORY_HOME)
+                    setPackage(context.packageName)
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { context.startActivity(homeIntent) }
+            }
+        },
+    )
+
     // Dock
     var dockEnabled = BooleanPref(
         dataStore = dataStore,

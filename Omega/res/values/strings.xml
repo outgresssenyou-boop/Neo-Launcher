@@ -760,4 +760,24 @@
     <string name="carousel_3d_set_home">Set Home</string>
     <string name="carousel_3d_auto_spin">Spin</string>
     <string name="carousel_3d_close">Close</string>
+
+    <!-- HTC Sense-style Flip Clock & Weather -->
+    <string name="htc_widget_clock_label">HTC-style Flip Clock &amp; Weather</string>
+    <string name="htc_widget_forecast_label">HTC-style 4-Day Forecast</string>
+    <string name="cat_desktop_htc_sense">Flip Clock &amp; Weather (HTC Sense Style)</string>
+    <string name="title_desktop_htc_place">Weather Location</string>
+    <string name="title_desktop_htc_transparency">Widget Background Transparency</string>
+    <string name="title_desktop_htc_tap_effect">Weather Effect on Widget Tap</string>
+    <string name="summary_desktop_htc_tap_effect">Play fullscreen translucent weather animations over the home screen when tapping weather</string>
+    <string name="title_desktop_htc_unlock_effect">Unlock Flip &amp; Weather Effect</string>
+    <string name="summary_desktop_htc_unlock_effect">Play the 3D clock flip and live weather overlay when unlocking to the home screen</string>
+    <string name="title_desktop_htc_preview_effect">Preview Fullscreen Weather Effect</string>
+    <string name="htc_scene_preview_prompt">Select a scene to play on Home…</string>
+    <string name="htc_scene_sunny">Sunny (Sunbeams &amp; Lens Flare)</string>
+    <string name="htc_scene_partly_cloudy">Partly Cloudy</string>
+    <string name="htc_scene_cloudy">Cloudy (Drifting Clouds)</string>
+    <string name="htc_scene_rain">Rain &amp; Windshield Wiper</string>
+    <string name="htc_scene_thunderstorm">Thunderstorm (Lightning)</string>
+    <string name="htc_scene_snow">Snowfall</string>
+    <string name="htc_scene_clear_night">Starry Night (Moon &amp; Shooting Stars)</string>
 </resources>
