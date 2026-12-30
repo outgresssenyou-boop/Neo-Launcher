@@ -486,7 +486,11 @@
     <string name="action_close_notifications">Close notifications</string>
     <string name="action_global_search">Launch Global Search</string>
     <string name="action_sleep">Sleep</string>
+    <string name="action_sleep_lock_app">Screen Off (Lock Screen App)</string>
     <string name="action_sleep_timeout">Sleep Using Screen Timeout</string>
+    <string name="title_lock_screen_app">Lock Screen app</string>
+    <string name="lock_screen_app_auto">Auto-detect (Lock Screen)</string>
+    <string name="toast_lock_screen_app_not_found">No Lock Screen app found. Install Lock Screen or pick an app in Gesture settings.</string>
     <string name="gesture_double_tap">Double tap</string>
     <string name="gesture_long_press">Touch and hold</string>
     <string name="gesture_pinch_in">Pinch in</string>

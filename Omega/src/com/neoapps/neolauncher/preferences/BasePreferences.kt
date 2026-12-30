@@ -288,7 +288,7 @@ open class StringSelectionPref(
     dataStore: DataStore<Preferences>,
     key: Preferences.Key<String>,
     val defaultValue: String = "",
-    val entries: Map<String, String>,
+    var entries: Map<String, String>,
     onChange: (String) -> Unit = { }
 ) : PrefDelegate<String>(titleId, summaryId, dataStore, key, defaultValue, onChange)
 

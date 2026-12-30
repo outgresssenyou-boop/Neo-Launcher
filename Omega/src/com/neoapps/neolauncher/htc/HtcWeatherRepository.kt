@@ -45,6 +45,7 @@ object HtcWeatherRepository {
     private const val KEY_WEATHER_PLACE_ID = "weather_place_id"
     private const val KEY_LAST_FETCH_MS = "last_fetch_ms"
     private const val STALE_MS = 15L * 60L * 1000L
+    private const val FORCE_REFRESH_COOLDOWN_MS = 3_000L
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<Listener>()
@@ -58,6 +59,9 @@ object HtcWeatherRepository {
 
     @Volatile
     private var lastFetchMs: Long = 0L
+
+    @Volatile
+    private var lastForceAttemptMs: Long = 0L
 
     @Volatile
     private var pendingPreviewScene: HtcWeatherScene? = null
@@ -120,11 +124,18 @@ object HtcWeatherRepository {
         }
     }
 
-    fun refreshNow(context: Context, force: Boolean = true) {
+    fun refreshNow(context: Context, force: Boolean = true, bypassCooldown: Boolean = false) {
         val appContext = context.applicationContext
         val place = currentPlace()
-        if (!force && !isFetching.compareAndSet(false, true)) return
-        if (force) isFetching.set(true)
+        val now = System.currentTimeMillis()
+        val placeChanged = cachedPlaceId != place.id
+        if (force && !bypassCooldown && !placeChanged && (now - lastForceAttemptMs) < FORCE_REFRESH_COOLDOWN_MS) {
+            return
+        }
+        if (!isFetching.compareAndSet(false, true)) return
+        if (force) {
+            lastForceAttemptMs = now
+        }
 
         kotlin.concurrent.thread(name = "neo-htc-weather-fetch") {
             try {
@@ -152,7 +163,7 @@ object HtcWeatherRepository {
         mainHandler.post {
             listeners.forEach { it.onHtcWeatherUpdated(place, existing) }
         }
-        refreshNow(context, force = true)
+        refreshNow(context, force = true, bypassCooldown = true)
     }
 
     fun notifyAppearanceChanged() {

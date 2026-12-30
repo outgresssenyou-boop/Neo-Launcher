@@ -54,11 +54,13 @@ import com.neoapps.neolauncher.dash.dashProviderOptions
 import com.neoapps.neolauncher.effects.Workspace3DEffect
 import com.neoapps.neolauncher.gestures.BlankGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.DesktopBubbleGestureHandler
+import com.neoapps.neolauncher.gestures.handlers.LockScreenAppResolver
 import com.neoapps.neolauncher.gestures.handlers.NotificationsOpenGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenCarousel3DGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDashGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenDrawerGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenOverviewGestureHandler
+import com.neoapps.neolauncher.gestures.handlers.SleepGestureHandlerLockApp
 import com.neoapps.neolauncher.gestures.handlers.StartGlobalSearchGestureHandler
 import com.neoapps.neolauncher.groups.AppGroupsManager
 import com.neoapps.neolauncher.groups.category.DrawerTabs
@@ -1381,7 +1383,17 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.gesture_double_tap,
         dataStore = dataStore,
         key = PrefKey.GESTURES_DOUBLE_TAP,
-        defaultValue = OpenDashGestureHandler(context, null).toString(),
+        defaultValue = SleepGestureHandlerLockApp(context, null).toString(),
+    )
+
+    var gestureLockScreenApp = StringSelectionPref(
+        titleId = R.string.title_lock_screen_app,
+        dataStore = dataStore,
+        key = PrefKey.GESTURES_LOCK_SCREEN_APP,
+        defaultValue = LockScreenAppResolver.AUTO_KEY,
+        entries = mapOf(
+            LockScreenAppResolver.AUTO_KEY to context.getString(R.string.lock_screen_app_auto),
+        ),
     )
 
     var gestureLongPress = GesturePref(

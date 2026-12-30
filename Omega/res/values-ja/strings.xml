@@ -148,7 +148,11 @@
     <string name="action_open_notifications">通知領域を開く</string>
     <string name="action_overlay">Googleフィードを開く</string>
     <string name="action_sleep">スリープ</string>
+    <string name="action_sleep_lock_app">ロック画面アプリで画面オフ</string>
     <string name="action_sleep_timeout">スクリーンタイムアウトのスリープ</string>
+    <string name="title_lock_screen_app">画面オフ用アプリ</string>
+    <string name="lock_screen_app_auto">自動検出 (Lock Screen)</string>
+    <string name="toast_lock_screen_app_not_found">Lock Screenアプリが見つかりません。インストールするか、ジェスチャー設定の「画面オフ用アプリ」から選択してください。</string>
     <string name="gesture_double_tap">ダブルタップ</string>
     <string name="gesture_long_press">長押し</string>
     <string name="gesture_swipe_up">上へスワイプ</string>

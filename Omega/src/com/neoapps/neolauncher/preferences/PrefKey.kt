@@ -184,6 +184,7 @@ object PrefKey {
     val GESTURES_LAUNCH_ASSISTANT = stringPreferencesKey("gesture_launch_assistant")
     val GESTURES_PINCH_IN = stringPreferencesKey("gesture_pinch_in")
     val GESTURES_PINCH_OUT = stringPreferencesKey("gesture_pinch_out")
+    val GESTURES_LOCK_SCREEN_APP = stringPreferencesKey("gesture_lock_screen_app")
 
     // Dash
     val DASH_LINE_SIZE = intPreferencesKey("dash_line_size")
