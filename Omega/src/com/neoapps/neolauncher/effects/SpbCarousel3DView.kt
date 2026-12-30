@@ -27,17 +27,23 @@ import android.graphics.Bitmap
 import android.graphics.Camera
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorSpace
+import android.graphics.HardwareRenderer
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.RenderNode
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.hardware.HardwareBuffer
+import android.media.ImageReader
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
@@ -423,7 +429,10 @@ class SpbCarousel3DView(
         val bw = (w * targetScale).roundToInt().coerceAtLeast(1)
         val bh = (h * targetScale).roundToInt().coerceAtLeast(1)
 
-        // Temporarily reset any 3D scroll transform/alpha so the snapshot is clean and flat.
+        // Temporarily reset any 3D scroll transform, off-screen visibility, and
+        // shortcutsAndWidgets alpha (which Workspace sets to 0 for non-visible pages).
+        val shortcutsContainer = cellLayout.shortcutsAndWidgets
+        val prevVisibility = cellLayout.visibility
         val prevAlpha = cellLayout.alpha
         val prevRotX = cellLayout.rotationX
         val prevRotY = cellLayout.rotationY
@@ -433,8 +442,11 @@ class SpbCarousel3DView(
         val prevTx = cellLayout.translationX
         val prevTy = cellLayout.translationY
         val prevShade = cellLayout.get3DShadeProgress()
+        val prevShortcutsVis = shortcutsContainer?.visibility ?: View.VISIBLE
+        val prevShortcutsAlpha = shortcutsContainer?.alpha ?: 1f
 
         return try {
+            cellLayout.visibility = View.VISIBLE
             cellLayout.alpha = 1f
             cellLayout.rotationX = 0f
             cellLayout.rotationY = 0f
@@ -444,15 +456,19 @@ class SpbCarousel3DView(
             cellLayout.translationX = 0f
             cellLayout.translationY = 0f
             cellLayout.set3DShadeProgress(0f)
+            if (shortcutsContainer != null) {
+                shortcutsContainer.visibility = View.VISIBLE
+                shortcutsContainer.alpha = 1f
+            }
 
-            val bitmap = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            canvas.scale(targetScale, targetScale)
-            cellLayout.draw(canvas)
-            bitmap
+            // Primary path: GPU HardwareRenderer + RenderNode handles Bitmap.Config.HARDWARE
+            // bitmaps inside modern Android app icons and third-party AppWidgets cleanly.
+            captureWithHardwareRenderer(cellLayout, bw, bh, targetScale)
+                ?: captureWithPerChildSoftwareFallback(cellLayout, bw, bh, targetScale)
         } catch (_: Throwable) {
             null
         } finally {
+            cellLayout.visibility = prevVisibility
             cellLayout.alpha = prevAlpha
             cellLayout.rotationX = prevRotX
             cellLayout.rotationY = prevRotY
@@ -462,6 +478,133 @@ class SpbCarousel3DView(
             cellLayout.translationX = prevTx
             cellLayout.translationY = prevTy
             cellLayout.set3DShadeProgress(prevShade)
+            if (shortcutsContainer != null) {
+                shortcutsContainer.visibility = prevShortcutsVis
+                shortcutsContainer.alpha = prevShortcutsAlpha
+            }
+        }
+    }
+
+    private fun captureWithHardwareRenderer(
+        cellLayout: CellLayout,
+        bw: Int,
+        bh: Int,
+        targetScale: Float,
+    ): Bitmap? {
+        val imageReader = ImageReader.newInstance(
+            bw,
+            bh,
+            PixelFormat.RGBA_8888,
+            1,
+            HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or
+                HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or
+                HardwareBuffer.USAGE_CPU_READ_OFTEN,
+        )
+        val renderer = HardwareRenderer()
+        return try {
+            val renderNode = RenderNode("SpbPageSnapshot").apply {
+                setPosition(0, 0, bw, bh)
+            }
+            val recordingCanvas = renderNode.beginRecording(bw, bh)
+            try {
+                recordingCanvas.scale(targetScale, targetScale)
+                cellLayout.draw(recordingCanvas)
+            } finally {
+                renderNode.endRecording()
+            }
+            renderer.setContentRoot(renderNode)
+            renderer.setSurface(imageReader.surface)
+            renderer.createRenderRequest()
+                .setWaitForPresent(true)
+                .syncAndDraw()
+
+            val image = imageReader.acquireLatestImage() ?: return null
+            try {
+                val hwBuffer = image.hardwareBuffer
+                if (hwBuffer != null) {
+                    try {
+                        val hwBitmap = Bitmap.wrapHardwareBuffer(
+                            hwBuffer,
+                            ColorSpace.get(ColorSpace.Named.SRGB),
+                        )
+                        if (hwBitmap != null) {
+                            val softCopy = hwBitmap.copy(Bitmap.Config.ARGB_8888, false)
+                            hwBitmap.recycle()
+                            if (softCopy != null) return softCopy
+                        }
+                    } finally {
+                        hwBuffer.close()
+                    }
+                }
+                val plane = image.planes.firstOrNull() ?: return null
+                val pixelStride = plane.pixelStride
+                val rowStride = plane.rowStride
+                if (pixelStride <= 0) return null
+                val rowPadding = rowStride - pixelStride * bw
+                val paddedWidth = bw + rowPadding / pixelStride
+                val temp = Bitmap.createBitmap(paddedWidth, bh, Bitmap.Config.ARGB_8888)
+                plane.buffer.rewind()
+                temp.copyPixelsFromBuffer(plane.buffer)
+                if (paddedWidth == bw) {
+                    temp
+                } else {
+                    val cropped = Bitmap.createBitmap(temp, 0, 0, bw, bh)
+                    temp.recycle()
+                    cropped
+                }
+            } finally {
+                image.close()
+            }
+        } catch (_: Throwable) {
+            null
+        } finally {
+            runCatching { renderer.destroy() }
+            runCatching { imageReader.close() }
+        }
+    }
+
+    /**
+     * Resilient software fallback: draws each icon/widget child independently so
+     * a single child holding a HARDWARE bitmap never blanks out the rest of the page.
+     */
+    private fun captureWithPerChildSoftwareFallback(
+        cellLayout: CellLayout,
+        bw: Int,
+        bh: Int,
+        targetScale: Float,
+    ): Bitmap? {
+        return try {
+            val bitmap = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.scale(targetScale, targetScale)
+
+            val container = cellLayout.shortcutsAndWidgets
+            if (container != null) {
+                canvas.save()
+                canvas.translate(container.left.toFloat(), container.top.toFloat())
+                for (idx in 0 until container.childCount) {
+                    val child = container.getChildAt(idx) ?: continue
+                    if (child.visibility != View.VISIBLE || child.alpha <= 0.01f) continue
+                    val saveCount = canvas.save()
+                    try {
+                        canvas.translate(
+                            child.left.toFloat() + child.translationX,
+                            child.top.toFloat() + child.translationY,
+                        )
+                        child.draw(canvas)
+                    } catch (_: Throwable) {
+                        // Skip only the incompatible child (e.g. HARDWARE bitmap) instead of the whole page.
+                    } finally {
+                        canvas.restoreToCount(saveCount)
+                    }
+                }
+                canvas.restore()
+            } else {
+                cellLayout.draw(canvas)
+            }
+            bitmap
+        } catch (_: Throwable) {
+            null
         }
     }
 

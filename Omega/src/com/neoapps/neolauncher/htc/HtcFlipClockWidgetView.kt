@@ -181,6 +181,9 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         minuteState = FlapDigitState("%02d".format(now.minute))
         dateText = now.format(dateFormatter)
         setWillNotDraw(false)
+        isClickable = true
+        isLongClickable = false
+        setOnClickListener { handleTap(downX, downY) }
         ensureWeatherBitmap()
     }
 
@@ -422,30 +425,9 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
-                downTimeMs = event.eventTime
-                movedBeyondSlop = false
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (hypot(event.x - downX, event.y - downY) > touchSlop) {
-                    movedBeyondSlop = true
-                }
-                return true
-            }
-            MotionEvent.ACTION_UP -> {
-                val tapDuration = event.eventTime - downTimeMs
-                if (!movedBeyondSlop && tapDuration < ViewConfiguration.getLongPressTimeout()) {
-                    handleTap(event.x, event.y)
-                    return true
-                }
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                movedBeyondSlop = true
-            }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            downX = event.x
+            downY = event.y
         }
         return super.onTouchEvent(event)
     }

@@ -410,6 +410,13 @@ public class LauncherWidgetHolder {
     @NonNull
     public final AppWidgetHostView attachViewToHostAndGetAttachedView(
             @NonNull LauncherAppWidgetHostView view) {
+        if (view.getAppWidgetInfo() instanceof LauncherAppWidgetProviderInfo info
+                && info.isCustomWidget()) {
+            if (view.getChildCount() == 0) {
+                CustomWidgetManager.INSTANCE.get(mContext).onViewCreated(view);
+            }
+            return view;
+        }
 
         // Binder can also inflate placeholder widgets in case of backup-restore. Skip
         // attaching such widgets

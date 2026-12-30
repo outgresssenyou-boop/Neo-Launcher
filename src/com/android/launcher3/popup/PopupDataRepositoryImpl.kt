@@ -19,6 +19,7 @@ package com.android.launcher3.popup
 import android.content.Context
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APP_PAIR
+import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.dagger.LauncherAppSingleton
@@ -105,7 +106,8 @@ constructor(
         return when (itemInfo.itemType) {
             ITEM_TYPE_FOLDER -> folderSystemShortcuts
             ITEM_TYPE_APP_PAIR -> appPairSystemShortcuts
-            ITEM_TYPE_APPWIDGET -> {
+            ITEM_TYPE_APPWIDGET,
+            ITEM_TYPE_CUSTOM_APPWIDGET -> {
                 if (itemInfo is LauncherAppWidgetInfo) {
                     val launcherAppWidgetProviderInfo =
                         widgetManagerHelper.getLauncherAppWidgetInfo(
