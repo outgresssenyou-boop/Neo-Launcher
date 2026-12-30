@@ -18,10 +18,12 @@
 
 package com.neoapps.neolauncher
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.IntentSender
 import android.content.pm.LauncherApps
 import android.graphics.Rect
@@ -30,6 +32,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -42,6 +45,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityOptionsCompat
+import androidx.core.content.ContextCompat
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
@@ -79,6 +83,9 @@ import com.neoapps.neolauncher.effects.Workspace3DTiltController
 import com.neoapps.neolauncher.gestures.GestureController
 import com.neoapps.neolauncher.gestures.PinchGestureController
 import com.neoapps.neolauncher.gestures.VerticalSwipeGestureController
+import com.neoapps.neolauncher.htc.HtcWeatherEffectOverlayView
+import com.neoapps.neolauncher.htc.HtcWeatherRepository
+import com.neoapps.neolauncher.htc.HtcWeatherScene
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.PreferencesChangeCallback
 import com.neoapps.neolauncher.shortcuts.OmegaShortcuts
@@ -119,6 +126,20 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
     private lateinit var mHotseatPredictionController: HotseatPredictionController
 
+    private var pendingUnlockWeatherEffect = false
+    private var lastUnlockWeatherEffectMs = 0L
+    private var unlockReceiverRegistered = false
+    private val htcUnlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_USER_PRESENT) {
+                pendingUnlockWeatherEffect = true
+                if (!paused) {
+                    maybePlayUnlockHtcEffect()
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs.registerCallback(prefCallback)
         super.onCreate(savedInstanceState)
@@ -156,6 +177,15 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
                 packageName
             ), true
         )
+        if (!unlockReceiverRegistered) {
+            ContextCompat.registerReceiver(
+                this,
+                htcUnlockReceiver,
+                IntentFilter(Intent.ACTION_USER_PRESENT),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            unlockReceiverRegistered = true
+        }
     }
 
 
@@ -529,6 +559,16 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         paused = false
         tiltController.setActive(true)
         workspace?.refresh3DEffects()
+
+        val previewScene = HtcWeatherRepository.consumePreviewScene()
+        if (previewScene != null) {
+            dragLayer.post {
+                HtcWeatherRepository.notifyFlipOnUnlock()
+                HtcWeatherEffectOverlayView.show(this, previewScene, force = true)
+            }
+        } else if (pendingUnlockWeatherEffect) {
+            maybePlayUnlockHtcEffect()
+        }
     }
 
     override fun onPause() {
@@ -543,12 +583,38 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
     override fun onDestroy() {
         super.onDestroy()
+        if (unlockReceiverRegistered) {
+            runCatching { unregisterReceiver(htcUnlockReceiver) }
+            unlockReceiverRegistered = false
+        }
         tiltController.setActive(false)
         prefs.unregisterCallback()
     }
 
     fun openSpbCarousel3D() {
         SpbCarousel3DView.show(this)
+    }
+
+    fun playHtcWeatherEffect(scene: HtcWeatherScene? = null) {
+        dragLayer.post {
+            HtcWeatherEffectOverlayView.show(this, scene)
+        }
+    }
+
+    private fun maybePlayUnlockHtcEffect() {
+        pendingUnlockWeatherEffect = false
+        if (!HtcWeatherRepository.isUnlockEffectEnabled()) return
+        if (!isInState(LauncherState.NORMAL)) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastUnlockWeatherEffectMs < 12_000L) return
+        lastUnlockWeatherEffectMs = now
+        HtcWeatherRepository.refreshIfStale(this)
+        dragLayer.post {
+            HtcWeatherRepository.notifyFlipOnUnlock()
+            if (HtcWeatherRepository.hasActiveWidgets()) {
+                HtcWeatherEffectOverlayView.show(this)
+            }
+        }
     }
 
     fun refresh3DEffects() {

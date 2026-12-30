@@ -81,6 +81,13 @@ fun DesktopPrefsPage() {
         prefs.desktop3DCarouselReflection,
         prefs.desktop3DIndicatorCarousel
     )
+    val htcSensePrefs = listOf(
+        prefs.htcPlaceId,
+        prefs.htcWidgetTransparency,
+        prefs.htcTapEffect,
+        prefs.htcUnlockEffect,
+        prefs.htcPreviewEffect,
+    )
     val otherPrefs = listOfNotNull(
         //prefs.desktopHideStatusBar,
         prefs.desktopAllowEmptyScreens,
@@ -118,6 +125,14 @@ fun DesktopPrefsPage() {
                 PreferenceGroup(
                     stringResource(id = R.string.cat_desktop_3d_effects),
                     prefs = effects3DPrefs,
+                    onPrefDialog = onPrefDialog
+                )
+            }
+
+            item {
+                PreferenceGroup(
+                    stringResource(id = R.string.cat_desktop_htc_sense),
+                    prefs = htcSensePrefs,
                     onPrefDialog = onPrefDialog
                 )
             }

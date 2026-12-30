@@ -25,6 +25,8 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.os.Build;
 import android.os.Parcel;
 import android.os.Process;
 import android.util.Log;
@@ -67,6 +69,11 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
 
     private static final String TAG = "CustomWidgetManager";
     private static final String PLUGIN_PKG = "android";
+    private static final String[] BUILTIN_NEO_WIDGET_PLUGINS = new String[] {
+            "com.neoapps.neolauncher.htc.HtcFlipClockWidgetPlugin",
+            "com.neoapps.neolauncher.htc.HtcForecastWidgetPlugin",
+    };
+
     private final Context mContext;
     private final HashMap<ComponentName, CustomWidgetPlugin> mPlugins;
     private final List<CustomAppWidgetProviderInfo> mCustomWidgets;
@@ -89,6 +96,23 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
         mPlugins = new HashMap<>();
         mCustomWidgets = new ArrayList<>();
 
+        // Register built-in Neo Launcher native widgets synchronously so persisted
+        // workspace items always resolve on cold boot and appear under Neo Launcher
+        // in the widget picker.
+        for (String className : BUILTIN_NEO_WIDGET_PLUGINS) {
+            try {
+                Class<?> cls = Class.forName(className);
+                CustomWidgetPlugin plugin = (CustomWidgetPlugin)
+                        cls.getDeclaredConstructor(Context.class).newInstance(context);
+                registerBuiltInPlugin(plugin, context.getPackageName());
+            } catch (ClassNotFoundException | InstantiationException
+                     | IllegalAccessException
+                     | ClassCastException | NoSuchMethodException
+                     | InvocationTargetException e) {
+                Log.e(TAG, "Exception found when registering built-in widget " + className, e);
+            }
+        }
+
         pluginManager.addPluginListener(this, CustomWidgetPlugin.class, true);
         if (enableSmartspaceAsAWidget()) {
             for (String s: context.getResources()
@@ -107,6 +131,16 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
             }
         }
         tracker.addCloseable(() -> pluginManager.removePluginListener(this));
+    }
+
+    private void registerBuiltInPlugin(CustomWidgetPlugin plugin, String pkgName) {
+        CustomAppWidgetProviderInfo info = getAndAddInfo(new ComponentName(
+                pkgName, CLS_CUSTOM_WIDGET_PREFIX + plugin.getClass().getName()));
+        if (info != null) {
+            plugin.updateWidgetInfo(info, mContext);
+            mPlugins.put(info.provider, plugin);
+            mWidgetRefreshCallbacks.forEach(MAIN_EXECUTOR::execute);
+        }
     }
 
     @Override
@@ -201,6 +235,22 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
 
         info.provider = cn;
         info.initialLayout = 0;
+        info.configure = null;
+        info.widgetFeatures = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            info.previewLayout = 0;
+            info.descriptionRes = 0;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            info.generatedPreviewCategories = 0;
+        }
+        if (mContext.getPackageName().equals(cn.getPackageName())) {
+            ActivityInfo localActivity = new ActivityInfo();
+            localActivity.packageName = mContext.getPackageName();
+            localActivity.name = cn.getClassName();
+            localActivity.applicationInfo = mContext.getApplicationInfo();
+            info.setLocalActivityInfo(localActivity);
+        }
         mCustomWidgets.add(info);
         return info;
     }

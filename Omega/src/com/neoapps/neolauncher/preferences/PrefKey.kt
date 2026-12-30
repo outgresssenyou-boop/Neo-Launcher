@@ -85,6 +85,11 @@ object PrefKey {
     val DESKTOP_3D_GYRO_TILT = booleanPreferencesKey("desktop_3d_gyro_tilt")
     val DESKTOP_3D_CAROUSEL_REFLECTION = booleanPreferencesKey("desktop_3d_carousel_reflection")
     val DESKTOP_3D_INDICATOR_CAROUSEL = booleanPreferencesKey("desktop_3d_indicator_carousel")
+    val DESKTOP_HTC_PLACE_ID = stringPreferencesKey("desktop_htc_place_id")
+    val DESKTOP_HTC_TRANSPARENCY = floatPreferencesKey("desktop_htc_transparency")
+    val DESKTOP_HTC_TAP_EFFECT = booleanPreferencesKey("desktop_htc_tap_effect")
+    val DESKTOP_HTC_UNLOCK_EFFECT = booleanPreferencesKey("desktop_htc_unlock_effect")
+    val DESKTOP_HTC_PREVIEW_EFFECT = stringPreferencesKey("desktop_htc_preview_effect")
 
     // Dock
     val DOCK_ENABLED = booleanPreferencesKey("dock_enabled")

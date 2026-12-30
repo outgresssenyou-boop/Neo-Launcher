@@ -18,10 +18,15 @@ package com.android.launcher3.widget.custom;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.graphics.drawable.Drawable;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.content.ContextCompat;
 
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.Utilities;
@@ -35,6 +40,9 @@ public class CustomAppWidgetProviderInfo extends LauncherAppWidgetProviderInfo
         implements Parcelable {
 
     public boolean noPadding;
+
+    @Nullable
+    private ActivityInfo mLocalActivityInfo;
 
     protected CustomAppWidgetProviderInfo(Parcel parcel, boolean readSelf, boolean noPadding) {
         super(parcel);
@@ -60,6 +68,19 @@ public class CustomAppWidgetProviderInfo extends LauncherAppWidgetProviderInfo
 
     @VisibleForTesting
     CustomAppWidgetProviderInfo() {}
+
+    void setLocalActivityInfo(@NonNull ActivityInfo activityInfo) {
+        mLocalActivityInfo = activityInfo;
+    }
+
+    public boolean isLauncherOwnedCustomWidget() {
+        return mLocalActivityInfo != null;
+    }
+
+    @Override
+    public ActivityInfo getActivityInfo() {
+        return mLocalActivityInfo != null ? mLocalActivityInfo : super.getActivityInfo();
+    }
 
     @Override
     public void initSpans(Context context, InvariantDeviceProfile idp) {
