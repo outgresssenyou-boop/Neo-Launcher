@@ -581,8 +581,12 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         super.onStop()
     }
 
+    private var pendingWeatherEffectRunnable: Runnable? = null
+
     override fun onDestroy() {
         super.onDestroy()
+        pendingWeatherEffectRunnable?.let { dragLayer?.removeCallbacks(it) }
+        pendingWeatherEffectRunnable = null
         if (unlockReceiverRegistered) {
             runCatching { unregisterReceiver(htcUnlockReceiver) }
             unlockReceiverRegistered = false
@@ -596,9 +600,16 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     }
 
     fun playHtcWeatherEffect(scene: HtcWeatherScene? = null) {
-        dragLayer.post {
-            HtcWeatherEffectOverlayView.show(this, scene)
+        val layer = dragLayer ?: return
+        pendingWeatherEffectRunnable?.let { layer.removeCallbacks(it) }
+        val runnable = Runnable {
+            pendingWeatherEffectRunnable = null
+            if (!isFinishing && !isDestroyed) {
+                HtcWeatherEffectOverlayView.show(this, scene)
+            }
         }
+        pendingWeatherEffectRunnable = runnable
+        layer.post(runnable)
     }
 
     private fun maybePlayUnlockHtcEffect() {

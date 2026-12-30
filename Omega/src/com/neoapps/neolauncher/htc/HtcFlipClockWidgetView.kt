@@ -75,9 +75,8 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         fun setImmediate(newText: String) {
             if (newText == currentText && flipProgress >= 1f) return
             animator?.cancel()
-            recyclePrev()
-            curTop.recycle()
-            curBot.recycle()
+            animator = null
+            clearPrev()
             currentText = newText
             previousText = newText
             curTop = HtcArtRenderer.renderFlipHalf(newText, topHalf = true)
@@ -88,13 +87,12 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         fun flipTo(newText: String, fromText: String = currentText, onFrame: () -> Unit) {
             if (newText == fromText) return
             animator?.cancel()
-            recyclePrev()
+            animator = null
+            clearPrev()
             if (fromText == currentText) {
                 prevTop = curTop
                 prevBot = curBot
             } else {
-                curTop.recycle()
-                curBot.recycle()
                 prevTop = HtcArtRenderer.renderFlipHalf(fromText, topHalf = true)
                 prevBot = HtcArtRenderer.renderFlipHalf(fromText, topHalf = false)
             }
@@ -115,9 +113,7 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
             }
         }
 
-        private fun recyclePrev() {
-            prevTop?.recycle()
-            prevBot?.recycle()
+        private fun clearPrev() {
             prevTop = null
             prevBot = null
         }
@@ -125,9 +121,7 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         fun release() {
             animator?.cancel()
             animator = null
-            recyclePrev()
-            if (!curTop.isRecycled) curTop.recycle()
-            if (!curBot.isRecycled) curBot.recycle()
+            clearPrev()
         }
     }
 
@@ -266,7 +260,6 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
         if (cachedHeroScene == currentScene && weatherHeroBitmap != null && !weatherHeroBitmap!!.isRecycled) {
             return
         }
-        weatherHeroBitmap?.recycle()
         weatherHeroBitmap = HtcArtRenderer.renderWeatherArt(currentScene, 240, 162)
         cachedHeroScene = currentScene
     }

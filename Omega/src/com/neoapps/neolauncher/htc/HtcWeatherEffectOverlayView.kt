@@ -57,7 +57,7 @@ import kotlin.random.Random
 @SuppressLint("ViewConstructor")
 class HtcWeatherEffectOverlayView(
     private val launcher: NeoLauncher,
-    private val scene: HtcWeatherScene,
+    private var scene: HtcWeatherScene,
 ) : View(launcher) {
 
     private data class RainDropParticle(
@@ -123,9 +123,12 @@ class HtcWeatherEffectOverlayView(
     }
     private val tempRect = RectF()
     private val tempPath = Path()
+    private val moonOuterPath = Path()
+    private val moonCutoutPath = Path()
 
     private var progress = 0f
     private var animator: ValueAnimator? = null
+    private var isDismissing = false
 
     private val rainDrops: List<RainDropParticle> by lazy {
         val rng = Random(42)
@@ -170,16 +173,23 @@ class HtcWeatherEffectOverlayView(
         }
     }
 
-    private val clouds: List<CloudDrift> by lazy {
-        val stormy = scene == HtcWeatherScene.THUNDERSTORM || scene == HtcWeatherScene.RAIN
-        listOf(
-            CloudDrift(-0.35f, 0.55f, 0.14f, 0.72f, 0.17f, if (stormy) 0.78f else 0.62f, stormy),
-            CloudDrift(0.28f, 0.42f, 0.22f, 0.80f, 0.19f, if (stormy) 0.84f else 0.68f, stormy),
-            CloudDrift(-0.15f, 0.68f, 0.33f, 0.66f, 0.16f, if (stormy) 0.72f else 0.54f, stormy),
-            CloudDrift(0.55f, -0.38f, 0.18f, 0.70f, 0.16f, if (stormy) 0.68f else 0.52f, stormy),
-            CloudDrift(-0.45f, 0.82f, 0.44f, 0.58f, 0.14f, if (stormy) 0.55f else 0.42f, stormy),
-        )
-    }
+    private val lightClouds: List<CloudDrift> by lazy { buildClouds(stormy = false) }
+    private val stormyClouds: List<CloudDrift> by lazy { buildClouds(stormy = true) }
+
+    private fun currentClouds(): List<CloudDrift> =
+        if (scene == HtcWeatherScene.THUNDERSTORM || scene == HtcWeatherScene.RAIN) {
+            stormyClouds
+        } else {
+            lightClouds
+        }
+
+    private fun buildClouds(stormy: Boolean): List<CloudDrift> = listOf(
+        CloudDrift(-0.35f, 0.55f, 0.14f, 0.72f, 0.17f, if (stormy) 0.78f else 0.62f, stormy),
+        CloudDrift(0.28f, 0.42f, 0.22f, 0.80f, 0.19f, if (stormy) 0.84f else 0.68f, stormy),
+        CloudDrift(-0.15f, 0.68f, 0.33f, 0.66f, 0.16f, if (stormy) 0.72f else 0.54f, stormy),
+        CloudDrift(0.55f, -0.38f, 0.18f, 0.70f, 0.16f, if (stormy) 0.68f else 0.52f, stormy),
+        CloudDrift(-0.45f, 0.82f, 0.44f, 0.58f, 0.14f, if (stormy) 0.55f else 0.42f, stormy),
+    )
 
     private val stars: List<StarDot> by lazy {
         val rng = Random(303)
@@ -206,41 +216,60 @@ class HtcWeatherEffectOverlayView(
 
     override fun onTouchEvent(event: MotionEvent?): Boolean = false
 
+    fun restartWithScene(newScene: HtcWeatherScene) {
+        scene = newScene
+        isDismissing = false
+        startAnimation()
+    }
+
+    private fun cancelAnimatorSafely() {
+        val existing = animator ?: return
+        animator = null
+        existing.removeAllUpdateListeners()
+        existing.removeAllListeners()
+        existing.cancel()
+    }
+
     fun startAnimation() {
-        animator?.cancel()
+        cancelAnimatorSafely()
+        isDismissing = false
+        progress = 0f
         val durationMs = when (scene) {
             HtcWeatherScene.RAIN -> 4400L
             HtcWeatherScene.THUNDERSTORM -> 4200L
             else -> 3800L
         }
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
             interpolator = LinearInterpolator()
-            addUpdateListener { anim ->
-                progress = anim.animatedValue as Float
+            addUpdateListener { valueAnimator ->
+                if (isDismissing) return@addUpdateListener
+                progress = valueAnimator.animatedValue as Float
                 invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    removeSelf()
-                }
-
-                override fun onAnimationCancel(animation: Animator) {
-                    removeSelf()
+                    if (animator === animation && !isDismissing) {
+                        post { dismissNow() }
+                    }
                 }
             })
-            start()
         }
+        animator = anim
+        anim.start()
+        invalidate()
     }
 
     fun dismissNow() {
-        animator?.cancel()
+        if (isDismissing) return
+        isDismissing = true
+        cancelAnimatorSafely()
         removeSelf()
     }
 
     override fun onDetachedFromWindow() {
-        animator?.cancel()
-        animator = null
+        isDismissing = true
+        cancelAnimatorSafely()
         super.onDetachedFromWindow()
     }
 
@@ -254,35 +283,43 @@ class HtcWeatherEffectOverlayView(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val t = progress
+        val t = progress.coerceIn(0f, 1f)
         val masterAlpha = when {
             t < 0.08f -> t / 0.08f
             t > 0.84f -> ((1f - t) / 0.16f).coerceIn(0f, 1f)
             else -> 1f
         }
-        when (scene) {
-            HtcWeatherScene.SUNNY_DAY -> drawSunnyEffect(canvas, w, h, t, masterAlpha)
-            HtcWeatherScene.PARTLY_CLOUDY -> {
-                drawSunnyEffect(canvas, w, h, t, masterAlpha * 0.75f)
-                drawDriftingClouds(canvas, w, h, clouds.take(3), t, masterAlpha * 0.92f)
+        try {
+            when (scene) {
+                HtcWeatherScene.SUNNY_DAY -> drawSunnyEffect(canvas, w, h, t, masterAlpha)
+                HtcWeatherScene.PARTLY_CLOUDY -> {
+                    drawSunnyEffect(canvas, w, h, t, masterAlpha * 0.75f)
+                    drawDriftingClouds(canvas, w, h, currentClouds().take(3), t, masterAlpha * 0.92f)
+                }
+                HtcWeatherScene.CLOUDY -> drawDriftingClouds(canvas, w, h, currentClouds(), t, masterAlpha)
+                HtcWeatherScene.RAIN -> drawRainAndWiperEffect(canvas, w, h, t, masterAlpha)
+                HtcWeatherScene.THUNDERSTORM -> drawThunderstormEffect(canvas, w, h, t, masterAlpha)
+                HtcWeatherScene.SNOW -> drawSnowEffect(canvas, w, h, t, masterAlpha)
+                HtcWeatherScene.CLEAR_NIGHT -> drawNightEffect(canvas, w, h, t, masterAlpha)
             }
-            HtcWeatherScene.CLOUDY -> drawDriftingClouds(canvas, w, h, clouds, t, masterAlpha)
-            HtcWeatherScene.RAIN -> drawRainAndWiperEffect(canvas, w, h, t, masterAlpha)
-            HtcWeatherScene.THUNDERSTORM -> drawThunderstormEffect(canvas, w, h, t, masterAlpha)
-            HtcWeatherScene.SNOW -> drawSnowEffect(canvas, w, h, t, masterAlpha)
-            HtcWeatherScene.CLEAR_NIGHT -> drawNightEffect(canvas, w, h, t, masterAlpha)
+        } catch (_: Throwable) {
+            // Never crash the launcher if a transient canvas/shader error occurs during animation
+        } finally {
+            fillPaint.shader = null
+            strokePaint.shader = null
         }
     }
 
     private fun drawSunnyEffect(canvas: Canvas, w: Float, h: Float, t: Float, alpha: Float) {
         val sunX = w * (0.88f - t * 0.06f)
         val sunY = h * (0.11f + t * 0.02f)
-        val maxR = hypot(w, h)
+        val maxR = hypot(w, h).coerceAtLeast(1f)
+        val glowR = (maxR * 0.58f).coerceAtLeast(1f)
 
         fillPaint.shader = RadialGradient(
             sunX,
             sunY,
-            maxR * 0.58f,
+            glowR,
             intArrayOf(
                 argb(0.78f * alpha, 255, 246, 200),
                 argb(0.38f * alpha, 255, 201, 77),
@@ -292,14 +329,14 @@ class HtcWeatherEffectOverlayView(
             floatArrayOf(0f, 0.36f, 0.70f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(sunX, sunY, maxR * 0.58f, fillPaint)
+        canvas.drawCircle(sunX, sunY, glowR, fillPaint)
         fillPaint.shader = null
 
         val rayCount = 9
         for (i in 0 until rayCount) {
             val baseAngle = (115f + i * 16f + t * 14f) * (PI.toFloat() / 180f)
             val spread = (4.5f + (i % 3) * 2.2f) * (PI.toFloat() / 180f)
-            val rayLen = maxR * (0.55f + (i % 2) * 0.25f)
+            val rayLen = (maxR * (0.55f + (i % 2) * 0.25f)).coerceAtLeast(1f)
             tempPath.reset()
             tempPath.moveTo(sunX, sunY)
             tempPath.lineTo(sunX + cos(baseAngle - spread) * rayLen, sunY + sin(baseAngle - spread) * rayLen)
@@ -332,7 +369,7 @@ class HtcWeatherEffectOverlayView(
             val scale = pos + sin(t * 3.14f) * 0.05f
             val cx = sunX + axisX * scale
             val cy = sunY + axisY * scale
-            val r = rDp * density
+            val r = (rDp * density).coerceAtLeast(1f)
             fillPaint.shader = RadialGradient(
                 cx,
                 cy,
@@ -436,7 +473,7 @@ class HtcWeatherEffectOverlayView(
             }
 
             val popIn = ((t - d.appearAt) / 0.08f).coerceIn(0f, 1f)
-            val r = d.radiusDp * density * (0.7f + 0.3f * popIn)
+            val r = (d.radiusDp * density * (0.7f + 0.3f * popIn)).coerceAtLeast(1f)
             val dropAlpha = alpha * popIn
 
             fillPaint.color = argb(0.28f * dropAlpha, 0, 0, 0)
@@ -446,7 +483,7 @@ class HtcWeatherEffectOverlayView(
             fillPaint.shader = RadialGradient(
                 dx,
                 dy + r * 0.35f,
-                r * 1.15f,
+                (r * 1.15f).coerceAtLeast(1f),
                 intArrayOf(
                     argb(0.30f * dropAlpha, 221, 244, 255),
                     argb(0.48f * dropAlpha, 124, 200, 248),
@@ -518,7 +555,7 @@ class HtcWeatherEffectOverlayView(
     private fun drawThunderstormEffect(canvas: Canvas, w: Float, h: Float, t: Float, alpha: Float) {
         fillPaint.color = argb(0.36f * alpha, 10, 17, 29)
         canvas.drawRect(0f, 0f, w, h, fillPaint)
-        drawDriftingClouds(canvas, w, h, clouds.take(3), t, alpha)
+        drawDriftingClouds(canvas, w, h, currentClouds().take(3), t, alpha)
         drawRainStreaks(canvas, w, h, t, alpha * 0.95f)
 
         val flashA = lightningPulse(t, 0.24f)
@@ -572,7 +609,7 @@ class HtcWeatherEffectOverlayView(
             val xFrac = p.xFrac + sin(t * p.swayFreq * PI.toFloat() + p.phase) * p.swayAmp
             val cx = w * xFrac
             val cy = h * yFrac
-            val r = p.radiusDp * density
+            val r = (p.radiusDp * density).coerceAtLeast(1f)
             val a = p.alpha * alpha
 
             if (p.isCrystal) {
@@ -622,11 +659,11 @@ class HtcWeatherEffectOverlayView(
 
         val moonX = w * 0.78f
         val moonY = h * 0.16f
-        val moonR = 30f * density
+        val moonR = (30f * density).coerceAtLeast(1f)
         fillPaint.shader = RadialGradient(
             moonX,
             moonY,
-            moonR * 3.2f,
+            (moonR * 3.2f).coerceAtLeast(1f),
             intArrayOf(argb(0.42f * alpha, 214, 233, 255), argb(0.14f * alpha, 127, 174, 235), Color.TRANSPARENT),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
@@ -634,13 +671,13 @@ class HtcWeatherEffectOverlayView(
         canvas.drawCircle(moonX, moonY, moonR * 3.2f, fillPaint)
         fillPaint.shader = null
 
-        val moonOuter = Path().apply { addCircle(moonX, moonY, moonR, Path.Direction.CW) }
-        val moonCutout = Path().apply {
-            addCircle(moonX + moonR * 0.38f, moonY - moonR * 0.20f, moonR * 0.84f, Path.Direction.CW)
-        }
-        moonOuter.op(moonCutout, Path.Op.DIFFERENCE)
+        moonOuterPath.reset()
+        moonOuterPath.addCircle(moonX, moonY, moonR, Path.Direction.CW)
+        moonCutoutPath.reset()
+        moonCutoutPath.addCircle(moonX + moonR * 0.38f, moonY - moonR * 0.20f, moonR * 0.84f, Path.Direction.CW)
+        moonOuterPath.op(moonCutoutPath, Path.Op.DIFFERENCE)
         fillPaint.color = argb(0.94f * alpha, 255, 248, 214)
-        canvas.drawPath(moonOuter, fillPaint)
+        canvas.drawPath(moonOuterPath, fillPaint)
 
         drawShootingStar(canvas, w, h, t, 0.18f, 0.48f, 0.84f, 0.08f, 0.22f, 0.32f, alpha)
         drawShootingStar(canvas, w, h, t, 0.52f, 0.80f, 0.62f, 0.12f, 0.14f, 0.38f, alpha)
@@ -666,6 +703,7 @@ class HtcWeatherEffectOverlayView(
         val headY = h * (fromY + (toY - fromY) * u)
         val tailX = w * (fromX + (toX - fromX) * tailU)
         val tailY = h * (fromY + (toY - fromY) * tailU)
+        if (hypot(headX - tailX, headY - tailY) < 1f) return
         val fade = sin(u * PI.toFloat()).coerceIn(0f, 1f) * alpha
 
         strokePaint.shader = LinearGradient(
@@ -734,15 +772,30 @@ class HtcWeatherEffectOverlayView(
     companion object {
         @JvmStatic
         fun show(launcher: NeoLauncher, scene: HtcWeatherScene? = null, force: Boolean = false) {
+            if (launcher.isFinishing || launcher.isDestroyed) return
             if (!force && !launcher.isInState(LauncherState.NORMAL)) return
             val dragLayer = launcher.dragLayer ?: return
+            if (!dragLayer.isAttachedToWindow) return
+
+            val resolvedScene = scene ?: HtcWeatherRepository.currentScene(launcher)
+            var reusableOverlay: HtcWeatherEffectOverlayView? = null
             for (i in dragLayer.childCount - 1 downTo 0) {
                 val child = dragLayer.getChildAt(i)
                 if (child is HtcWeatherEffectOverlayView) {
-                    child.dismissNow()
+                    if (reusableOverlay == null && !child.isDismissing) {
+                        reusableOverlay = child
+                    } else {
+                        child.dismissNow()
+                    }
                 }
             }
-            val resolvedScene = scene ?: HtcWeatherRepository.currentScene(launcher)
+
+            if (reusableOverlay != null) {
+                reusableOverlay.bringToFront()
+                reusableOverlay.restartWithScene(resolvedScene)
+                return
+            }
+
             val overlay = HtcWeatherEffectOverlayView(launcher, resolvedScene)
             val lp = BaseDragLayer.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

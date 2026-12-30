@@ -26,6 +26,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.view.View
+import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import com.android.launcher3.R
@@ -41,6 +42,11 @@ class SleepGestureHandler(context: Context, config: JSONObject?) : GestureHandle
 
     override val icon = ContextCompat.getDrawable(context, R.drawable.ic_sleep)
     override fun onGestureTrigger(controller: GestureController, view: View?) {
+        if (context.neoApp.accessibilityService == null &&
+            LockScreenAppResolver.launchConfiguredOrAuto(context)
+        ) {
+            return
+        }
         method!!.sleep(controller)
     }
 
@@ -57,6 +63,21 @@ class SleepGestureHandler(context: Context, config: JSONObject?) : GestureHandle
     abstract class SleepMethod(protected val context: Context) {
         abstract val supported: Boolean
         abstract fun sleep(controller: GestureController?)
+    }
+}
+
+@Keep
+class SleepGestureHandlerLockApp(context: Context, config: JSONObject?) :
+    GestureHandler(context, config) {
+
+    override val icon = ContextCompat.getDrawable(context, R.drawable.ic_sleep)
+    override val displayName: String = context.getString(R.string.action_sleep_lock_app)
+    override val displayNameRes = R.string.action_sleep_lock_app
+
+    override fun onGestureTrigger(controller: GestureController, view: View?) {
+        if (!LockScreenAppResolver.launchConfiguredOrAuto(context)) {
+            Toast.makeText(context, R.string.toast_lock_screen_app_not_found, Toast.LENGTH_LONG).show()
+        }
     }
 }
 

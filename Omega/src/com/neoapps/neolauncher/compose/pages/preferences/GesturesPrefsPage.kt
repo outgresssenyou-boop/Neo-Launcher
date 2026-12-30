@@ -42,6 +42,7 @@ import com.neoapps.neolauncher.compose.components.preferences.StringMultiSelecti
 import com.neoapps.neolauncher.compose.components.preferences.StringSelectionPrefDialogUI
 import com.neoapps.neolauncher.gestures.BlankGestureHandler
 import com.neoapps.neolauncher.gestures.GestureController
+import com.neoapps.neolauncher.gestures.handlers.LockScreenAppResolver
 import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
@@ -59,7 +60,7 @@ fun GesturesPrefsPage() {
     }
 
     val blankGestureHandler = BlankGestureHandler(context, null)
-    val gesturesPrefs = listOf(
+    val gestureActionPrefs = listOf(
         prefs.gestureDoubleTap,
         prefs.gestureLongPress,
         prefs.gesturePinchIn,
@@ -72,11 +73,30 @@ fun GesturesPrefsPage() {
         prefs.gestureLaunchAssistant,
     )
 
-    gesturesPrefs.forEach {
+    gestureActionPrefs.forEach {
         val handler =
             GestureController.createGestureHandler(context, it.getValue(), blankGestureHandler)
         it.summaryId = handler.displayNameRes
     }
+
+    remember(context) {
+        prefs.gestureLockScreenApp.entries =
+            LockScreenAppResolver.buildLockScreenAppEntriesMap(context)
+    }
+
+    val gesturesPrefs = listOf(
+        prefs.gestureDoubleTap,
+        prefs.gestureLockScreenApp,
+        prefs.gestureLongPress,
+        prefs.gesturePinchIn,
+        prefs.gesturePinchOut,
+        prefs.gestureSwipeDown,
+        prefs.gestureSwipeUp,
+        prefs.gestureDockSwipeUp,
+        prefs.gestureHomePress,
+        prefs.gestureBackPress,
+        prefs.gestureLaunchAssistant,
+    )
 
     val dashPrefs = listOf(
         prefs.dashLineSize,

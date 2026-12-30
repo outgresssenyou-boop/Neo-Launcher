@@ -46,6 +46,7 @@ import com.neoapps.neolauncher.gestures.handlers.OpenSettingsGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenWidgetsGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.PressBackGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.SleepGestureHandler
+import com.neoapps.neolauncher.gestures.handlers.SleepGestureHandlerLockApp
 import com.neoapps.neolauncher.gestures.handlers.SleepGestureHandlerTimeout
 import com.neoapps.neolauncher.gestures.handlers.StartGlobalSearchGestureHandler
 import kotlinx.coroutines.MainScope
@@ -206,6 +207,7 @@ class GestureController(val launcher: NeoLauncher) : TouchController {
             mutableListOf(
                 PressBackGestureHandler(context, null),
                 SleepGestureHandler(context, null),
+                SleepGestureHandlerLockApp(context, null),
                 SleepGestureHandlerTimeout(context, null),
                 OpenDashGestureHandler(context, null),
                 OpenDrawerGestureHandler(context, null),
