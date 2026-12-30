@@ -456,7 +456,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (getChildCount() > 0) {
             // Use the first page to estimate the child position
             CellLayout cl = (CellLayout) getChildAt(0);
-            boolean isWidget = itemInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET;
+            boolean isWidget = itemInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                    || itemInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET;
 
             Rect r = estimateItemPosition(cl, 0, 0, itemInfo.spanX, itemInfo.spanY);
             updateFullWidthWidgetRectIfNeeded(itemInfo, cl, 0, itemInfo.spanX, r);
@@ -506,7 +507,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     private boolean updateFullWidthWidgetRectIfNeeded(ItemInfo itemInfo, CellLayout cl,
                                                       int hCell, int hSpan, Rect rect) {
-        if (itemInfo.itemType != LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+        boolean isWidget = itemInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                || itemInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET;
+        if (!isWidget
                 || !NeoPrefs.getInstance().getDesktopAllowFullWidthWidgets().getValue()
                 || hCell != 0
                 || hSpan < cl.getCountX()) {
@@ -545,7 +548,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             mDeferRemoveExtraEmptyScreen = false;
             addExtraEmptyScreenOnDrag(dragObject);
 
-            if (dragObject.dragInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+            if ((dragObject.dragInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                    || dragObject.dragInfo.itemType
+                    == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET)
                     && dragObject.dragSource != this) {
                 // When dragging a widget from different source, move to a page which has
                 // enough space to place this widget (after rearranging/resizing). We special case
@@ -1779,7 +1784,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         boolean apply3D = effect != Workspace3DEffect.NONE
                 && !workspaceInModalState()
                 && !mIsSwitchingState
-                && !mDragController.isDragging();
+                && !mDragController.isDragging()
+                && !AbstractFloatingView.hasOpenView(mLauncher, AbstractFloatingView.TYPE_ALL);
         float intensity = prefs.getDesktop3DIntensity().getValue();
         boolean depthShading = prefs.getDesktop3DDepthShading().getValue();
 
@@ -2159,8 +2165,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
         final DragView dv;
         if (contentView != null) {
+            int childItemType = ((ItemInfo) child.getTag()).itemType;
             if (Flags.homeScreenEditImprovements()
-                    && ((ItemInfo) child.getTag()).itemType == ITEM_TYPE_APPWIDGET
+                    && (childItemType == ITEM_TYPE_APPWIDGET
+                    || childItemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET)
                     && mDragController instanceof LauncherDragController launcherDragController) {
                 dragOptions.preDragEndScale = (contentView.getMeasuredWidth()
                         + launcherDragController.getWidgetDragScalePx(
@@ -2181,7 +2189,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         } else {
             if (Flags.homeScreenEditImprovements()
                     && child.getTag() instanceof ItemInfo childItemInfo
-                    && childItemInfo.itemType == ITEM_TYPE_APPWIDGET
+                    && (childItemInfo.itemType == ITEM_TYPE_APPWIDGET
+                    || childItemInfo.itemType
+                    == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET)
                     && mDragController instanceof LauncherDragController launcherDragController) {
                 dragOptions.preDragEndScale = (drawable.getIntrinsicWidth()
                         + launcherDragController.getWidgetDragScalePx(drawable, null, dragObject))
@@ -3439,7 +3449,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         int spanY = info.spanY;
 
         Rect r = estimateItemPosition(layout, targetCell[0], targetCell[1], spanX, spanY);
-        if (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET) {
+        if (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                || info.itemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET) {
             DeviceProfile profile = mLauncher.getDeviceProfile();
             if (finalView instanceof NavigableAppWidgetHostView
                     && !updateFullWidthWidgetRectIfNeeded(info, layout, targetCell[0], spanX, r)) {

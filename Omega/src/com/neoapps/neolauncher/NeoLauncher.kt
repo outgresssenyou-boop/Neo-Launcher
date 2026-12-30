@@ -622,6 +622,18 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         workspace?.refresh3DEffects()
     }
 
+    override fun onDragLayerHierarchyChanged() {
+        super.onDragLayerHierarchyChanged()
+        if (com.android.launcher3.AbstractFloatingView.hasOpenView(
+                this,
+                com.android.launcher3.AbstractFloatingView.TYPE_ALL,
+            )
+        ) {
+            tiltController.resetWorkspaceTilt()
+            workspace?.resetAllPage3DTransforms()
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
         super.onSaveInstanceState(outState, outPersistentState)
         savedStateRegistryController.performSave(outState)

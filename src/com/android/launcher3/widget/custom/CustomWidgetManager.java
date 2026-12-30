@@ -49,10 +49,9 @@ import com.android.systemui.plugins.CustomWidgetPlugin;
 import com.android.systemui.plugins.PluginListener;
 
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
@@ -75,7 +74,7 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
     };
 
     private final Context mContext;
-    private final HashMap<ComponentName, CustomWidgetPlugin> mPlugins;
+    private final Map<ComponentName, CustomWidgetPlugin> mPlugins;
     private final List<CustomAppWidgetProviderInfo> mCustomWidgets;
     private final List<Runnable> mWidgetRefreshCallbacks = new CopyOnWriteArrayList<>();
     private final @NonNull AppWidgetManager mAppWidgetManager;
@@ -93,8 +92,8 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
                         DaggerSingletonTracker tracker) {
         mContext = context;
         mAppWidgetManager = widgetManager;
-        mPlugins = new HashMap<>();
-        mCustomWidgets = new ArrayList<>();
+        mPlugins = new ConcurrentHashMap<>();
+        mCustomWidgets = new CopyOnWriteArrayList<>();
 
         // Register built-in Neo Launcher native widgets synchronously so persisted
         // workspace items always resolve on cold boot and appear under Neo Launcher
@@ -214,12 +213,14 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
      * Returns an id to set as the appWidgetId for a custom widget.
      */
     public int allocateCustomAppWidgetId(ComponentName componentName) {
-        return CUSTOM_WIDGET_ID - mCustomWidgets.indexOf(getWidgetProvider(componentName));
+        LauncherAppWidgetProviderInfo provider = getWidgetProvider(componentName);
+        int index = provider != null ? mCustomWidgets.indexOf(provider) : -1;
+        return index >= 0 ? CUSTOM_WIDGET_ID - index : CUSTOM_WIDGET_ID;
     }
 
     // Edited
     @Nullable
-    private CustomAppWidgetProviderInfo getAndAddInfo(ComponentName cn) {
+    private synchronized CustomAppWidgetProviderInfo getAndAddInfo(ComponentName cn) {
         for (CustomAppWidgetProviderInfo info : mCustomWidgets) {
             if (info.provider.equals(cn)) return info;
         }

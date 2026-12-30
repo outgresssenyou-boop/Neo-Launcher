@@ -164,8 +164,13 @@ class Workspace3DTiltController(
         onTiltUpdated?.invoke(normRoll, normPitch)
 
         val workspace = launcher.workspace ?: return
+        val hasFloatingView = com.android.launcher3.AbstractFloatingView.hasOpenView(
+            launcher,
+            com.android.launcher3.AbstractFloatingView.TYPE_ALL,
+        )
         val inNormalState = launcher.isInState(LauncherState.NORMAL) &&
-            !launcher.dragController.isDragging
+            !launcher.dragController.isDragging &&
+            !hasFloatingView
         if (!inNormalState) {
             if (workspace.rotationX != 0f || workspace.rotationY != 0f) {
                 workspace.rotationX = 0f
