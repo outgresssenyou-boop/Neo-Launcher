@@ -91,6 +91,11 @@ object PrefKey {
     val DESKTOP_HTC_UNLOCK_EFFECT = booleanPreferencesKey("desktop_htc_unlock_effect")
     val DESKTOP_HTC_PREVIEW_EFFECT = stringPreferencesKey("desktop_htc_preview_effect")
 
+    // Liquid Glass
+    val LIQUID_ICONS_ENABLED = booleanPreferencesKey("liquid_icons_enabled")
+    val LIQUID_MONO_ICONS = booleanPreferencesKey("liquid_mono_icons")
+    val LIQUID_GLASS_OPACITY = floatPreferencesKey("liquid_glass_opacity")
+
     // Dock
     val DOCK_ENABLED = booleanPreferencesKey("dock_enabled")
     val DOCK_EXPANDABLE = booleanPreferencesKey("dock_expandable")
