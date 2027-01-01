@@ -39,5 +39,8 @@ object LiquidGlassConfig {
         LiquidGlassBackdropManager.sharpBitmap != null
 
     @JvmStatic
-    fun hasActiveGlassUi(): Boolean = isLiquidIconsEnabled() || isLiquidFoldersEnabled()
+    fun hasActiveGlassUi(): Boolean =
+        isLiquidIconsEnabled() ||
+            isLiquidFoldersEnabled() ||
+            LiquidGlassPlateView.hasAttachedWidgets()
 }

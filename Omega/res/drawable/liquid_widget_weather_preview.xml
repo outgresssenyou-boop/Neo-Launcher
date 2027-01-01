@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <!-- Liquid Glass Plate -->
+    <path
+        android:fillColor="#66141C2B"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M28,10 L292,10 Q310,10 310,28 L310,132 Q310,150 292,150 L28,150 Q10,150 10,132 L10,28 Q10,10 28,10 Z" />
+
+    <!-- Specular top sheen -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M28,12 L292,12 Q308,12 308,28 L308,68 Q160,82 12,68 L12,28 Q12,12 28,12 Z" />
+
+    <!-- Monochrome sun + cloud glyph -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,42 A14,14 0 1,1 77.9,42 Z" />
+    <path
+        android:fillColor="#F0FFFFFF"
+        android:pathData="M48,74 L92,74 Q102,74 102,84 Q102,94 92,94 L48,94 Q38,94 38,84 Q38,74 48,74 Z" />
+    <path
+        android:fillColor="#F0FFFFFF"
+        android:pathData="M56,66 A15,15 0 1,1 55.9,66 Z" />
+
+    <!-- Temperature "22°" placeholder -->
+    <path android:fillColor="#FFFFFF" android:pathData="M126,50 L166,50 Q174,50 174,58 L174,88 Q174,96 166,96 L126,96 Q118,96 118,88 L118,58 Q118,50 126,50 Z" />
+    <path android:fillColor="#D8E8F2FF" android:pathData="M196,54 L280,54 Q285,54 285,59 L285,61 Q285,66 280,66 L196,66 Q191,66 191,61 L191,59 Q191,54 196,54 Z" />
+    <path android:fillColor="#B8E8F2FF" android:pathData="M196,78 L264,78 Q269,78 269,83 L269,85 Q269,90 264,90 L196,90 Q191,90 191,85 L191,83 Q191,78 196,78 Z" />
+
+    <!-- Bottom forecast strip -->
+    <path android:fillColor="#40FFFFFF" android:pathData="M28,112 L292,112 L292,114 L28,114 Z" />
+    <path android:fillColor="#CCE8F2FF" android:pathData="M42,126 L78,126 L78,136 L42,136 Z M108,126 L144,126 L144,136 L108,136 Z M174,126 L210,126 L210,136 L174,136 Z M240,126 L276,126 L276,136 L240,136 Z" />
+</vector>

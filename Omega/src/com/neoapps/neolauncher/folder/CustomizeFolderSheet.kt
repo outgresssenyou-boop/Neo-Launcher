@@ -220,7 +220,7 @@ fun CustomizeFolderView(
                     val options = listOf(
                         Triple(1, 1, stringResource(R.string.liquid_folder_size_1x1)),
                         Triple(2, 2, stringResource(R.string.liquid_folder_size_2x2)),
-                        Triple(3, 3, stringResource(R.string.liquid_folder_size_3x3)),
+                        Triple(3, 2, stringResource(R.string.liquid_folder_size_3x2)),
                     )
                     options.forEach { (sx, sy, label) ->
                         val selected = currentSpanX == sx && currentSpanY == sy

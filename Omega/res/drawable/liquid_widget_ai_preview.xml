@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <!-- Liquid Glass Plate -->
+    <path
+        android:fillColor="#66141C2B"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M28,10 L292,10 Q310,10 310,28 L310,132 Q310,150 292,150 L28,150 Q10,150 10,132 L10,28 Q10,10 28,10 Z" />
+
+    <!-- Luminous AI glow -->
+    <path
+        android:fillColor="#2E7CC4FF"
+        android:pathData="M28,12 L292,12 Q308,12 308,28 L308,64 Q160,78 12,64 L12,28 Q12,12 28,12 Z" />
+
+    <!-- Sparkle star glyph -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,24 L46,34 L56,38 L46,42 L42,52 L38,42 L28,38 L38,34 Z" />
+
+    <!-- Header bar & divider -->
+    <path android:fillColor="#FFFFFF" android:pathData="M68,31 L148,31 Q154,31 154,37 L154,39 Q154,45 148,45 L68,45 Q62,45 62,39 L62,37 Q62,31 68,31 Z" />
+    <path android:fillColor="#48FFFFFF" android:pathData="M28,58 L292,58 L292,60 L28,60 Z" />
+
+    <!-- AI answer lines -->
+    <path android:fillColor="#E6F4F8FF" android:pathData="M32,74 L282,74 Q286,74 286,78 L286,80 Q286,84 282,84 L32,84 Q28,84 28,80 L28,78 Q28,74 32,74 Z" />
+    <path android:fillColor="#D4F4F8FF" android:pathData="M32,98 L256,98 Q260,98 260,102 L260,104 Q260,108 256,108 L32,108 Q28,108 28,104 L28,102 Q28,98 32,98 Z" />
+    <path android:fillColor="#B8F4F8FF" android:pathData="M32,122 L204,122 Q208,122 208,126 L208,128 Q208,132 204,132 L32,132 Q28,132 28,128 L28,126 Q28,122 32,122 Z" />
+</vector>

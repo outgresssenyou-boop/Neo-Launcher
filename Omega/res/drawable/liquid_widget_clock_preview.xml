@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <!-- Liquid Glass Plate -->
+    <path
+        android:fillColor="#66141C2B"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M28,10 L292,10 Q310,10 310,28 L310,132 Q310,150 292,150 L28,150 Q10,150 10,132 L10,28 Q10,10 28,10 Z" />
+
+    <!-- Specular top sheen -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M28,12 L292,12 Q308,12 308,28 L308,68 Q160,82 12,68 L12,28 Q12,12 28,12 Z" />
+
+    <!-- Stylized "12:30" bars -->
+    <path android:fillColor="#FFFFFF" android:pathData="M78,42 L88,42 L88,96 L78,96 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M104,42 L134,42 Q142,42 142,50 L142,64 Q142,72 134,72 L114,72 L114,86 L142,86 L142,96 L104,96 L104,70 Q104,62 112,62 L132,62 L132,52 L104,52 Z" />
+    <path android:fillColor="#E0FFFFFF" android:pathData="M156,54 L164,54 L164,64 L156,64 Z M156,76 L164,76 L164,86 L156,86 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M178,42 L208,42 Q216,42 216,50 L216,88 Q216,96 208,96 L178,96 L178,86 L206,86 L206,74 L184,74 L184,64 L206,64 L206,52 L178,52 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M232,42 L254,42 Q262,42 262,50 L262,88 Q262,96 254,96 L232,96 Q224,96 224,88 L224,50 Q224,42 232,42 Z M234,52 L234,86 L252,86 L252,52 Z" />
+
+    <!-- Date bar -->
+    <path android:fillColor="#B8E8F2FF" android:pathData="M118,114 L202,114 Q207,114 207,119 L207,121 Q207,126 202,126 L118,126 Q113,126 113,121 L113,119 Q113,114 118,114 Z" />
+</vector>

@@ -97,7 +97,7 @@ object WorkspaceProfileNonResponsiveFactory {
                     /*Right */
                     desiredWorkspaceHorizontalMarginPx,
                     /*Bottom */
-                    (hotseatBarSizePx - insets.bottom) +
+                    maxOf(0, hotseatBarSizePx - insets.bottom) +
                             workspaceBottomPadding +
                             (workspacePageIndicatorHeight - workspacePageIndicatorOverlapWorkspace),
                 )

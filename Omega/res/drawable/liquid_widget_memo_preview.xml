@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="160dp"
+    android:viewportWidth="240"
+    android:viewportHeight="160">
+
+    <!-- Liquid Glass Plate -->
+    <path
+        android:fillColor="#66141C2B"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M26,10 L214,10 Q230,10 230,26 L230,134 Q230,150 214,150 L26,150 Q10,150 10,134 L10,26 Q10,10 26,10 Z" />
+
+    <!-- Specular sheen -->
+    <path
+        android:fillColor="#24FFFFFF"
+        android:pathData="M26,12 L214,12 Q228,12 228,26 L228,58 Q120,70 12,58 L12,26 Q12,12 26,12 Z" />
+
+    <!-- Header bar & divider -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,30 L108,30 Q114,30 114,36 L114,38 Q114,44 108,44 L30,44 Q24,44 24,38 L24,36 Q24,30 30,30 Z" />
+    <path android:fillColor="#48FFFFFF" android:pathData="M24,54 L216,54 L216,56 L24,56 Z" />
+
+    <!-- Memo lines -->
+    <path android:fillColor="#DDF4F8FF" android:pathData="M28,70 L204,70 Q208,70 208,74 L208,76 Q208,80 204,80 L28,80 Q24,80 24,76 L24,74 Q24,70 28,70 Z" />
+    <path android:fillColor="#CCF4F8FF" android:pathData="M28,94 L188,94 Q192,94 192,98 L192,100 Q192,104 188,104 L28,104 Q24,104 24,100 L24,98 Q24,94 28,94 Z" />
+    <path android:fillColor="#B0F4F8FF" android:pathData="M28,118 L152,118 Q156,118 156,122 L156,124 Q156,128 152,128 L28,128 Q24,128 24,124 L24,122 Q24,118 28,118 Z" />
+</vector>

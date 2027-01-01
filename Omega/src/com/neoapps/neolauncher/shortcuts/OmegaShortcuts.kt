@@ -217,8 +217,8 @@ class OmegaShortcuts {
     ) : SystemShortcut<NeoLauncher>(
         R.drawable.ic_edit_no_shadow,
         when {
-            folderInfo.spanX <= 1 && folderInfo.spanY <= 1 -> R.string.liquid_folder_cycle_to_3x3
-            folderInfo.spanX >= 3 || folderInfo.spanY >= 3 -> R.string.liquid_folder_cycle_to_2x2
+            folderInfo.spanX <= 1 && folderInfo.spanY <= 1 -> R.string.liquid_folder_cycle_to_2x2
+            folderInfo.spanX == 2 && folderInfo.spanY == 2 -> R.string.liquid_folder_cycle_to_3x2
             else -> R.string.liquid_folder_cycle_to_1x1
         },
         launcher,

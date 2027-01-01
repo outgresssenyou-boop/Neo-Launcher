@@ -764,8 +764,25 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (!mForceHideDot && ((mDotInfo != null && mDotInfo.hasDot()) || mDotScale > 0)) {
             Rect iconBounds = mDotParams.iconBounds;
             if (isBigFolder()) {
-                int inset = Math.round(6f * getResources().getDisplayMetrics().density);
-                iconBounds.set(inset, inset, getWidth() - inset, getHeight() - inset);
+                int labelReserve = 0;
+                if (mFolderName != null && mFolderName.getVisibility() == VISIBLE
+                        && mFolderName.getHeight() > 0 && mFolderName.getText().length() > 0) {
+                    labelReserve = mFolderName.getHeight()
+                            + Math.round(2f * getResources().getDisplayMetrics().density);
+                }
+                android.graphics.RectF plateRect = new android.graphics.RectF();
+                com.neoapps.neolauncher.liquid.LiquidFolderHelper.computeBigFolderPlateRect(
+                        getWidth(),
+                        getHeight() - labelReserve,
+                        getResources().getDisplayMetrics().density,
+                        plateRect
+                );
+                iconBounds.set(
+                        Math.round(plateRect.left),
+                        Math.round(plateRect.top),
+                        Math.round(plateRect.right),
+                        Math.round(plateRect.bottom)
+                );
             } else {
                 // FolderIcon draws the icon to be top-aligned (with padding) & horizontally-centered
                 int iconSize = mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx();
