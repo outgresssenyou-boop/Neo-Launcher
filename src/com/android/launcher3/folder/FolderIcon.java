@@ -630,8 +630,83 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         return mPreviewItemManager;
     }
 
+    private com.neoapps.neolauncher.liquid.LiquidFolderHelper.FolderDrawCache mLiquidDrawCache;
+
+    private com.neoapps.neolauncher.liquid.LiquidFolderHelper.FolderDrawCache getLiquidDrawCache() {
+        if (mLiquidDrawCache == null) {
+            mLiquidDrawCache = new com.neoapps.neolauncher.liquid.LiquidFolderHelper.FolderDrawCache();
+        }
+        return mLiquidDrawCache;
+    }
+
+    public boolean isBigFolder() {
+        return !isInAppDrawer()
+                && mInfo != null
+                && !isCustomIcon
+                && (mInfo.spanX > 1 || mInfo.spanY > 1);
+    }
+
+    public void onBigFolderSpanChanged() {
+        if (mLiquidDrawCache != null) {
+            mLiquidDrawCache.clearIcons();
+        }
+        updateFolderLabelLayout();
+        invalidate();
+        requestLayout();
+    }
+
+    private void updateFolderLabelLayout() {
+        if (mFolderName == null || mActivity == null) return;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mFolderName.getLayoutParams();
+        if (lp == null) return;
+        final int targetGravity;
+        final int targetTop;
+        final int targetBottom;
+        if (isBigFolder()) {
+            targetGravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+            targetTop = 0;
+            targetBottom = Math.round(2f * getResources().getDisplayMetrics().density);
+        } else if (mInfo instanceof DrawerFolderInfo) {
+            DeviceProfile grid = mActivity.getDeviceProfile();
+            targetGravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
+            targetTop = grid.getAllAppsProfile().getIconSizePx()
+                    + grid.getAllAppsProfile().getIconDrawablePaddingPx();
+            targetBottom = 0;
+        } else {
+            DeviceProfile grid = mActivity.getDeviceProfile();
+            targetGravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
+            targetTop = grid.getWorkspaceIconProfile().getIconSizePx()
+                    + grid.getWorkspaceIconProfile().getIconDrawablePaddingPx();
+            targetBottom = 0;
+        }
+        if (lp.gravity != targetGravity || lp.topMargin != targetTop || lp.bottomMargin != targetBottom) {
+            lp.gravity = targetGravity;
+            lp.topMargin = targetTop;
+            lp.bottomMargin = targetBottom;
+            mFolderName.setLayoutParams(lp);
+        }
+    }
+
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        if (isBigFolder()) {
+            if (mBackgroundIsVisible) {
+                int labelReserve = 0;
+                if (mFolderName != null && mFolderName.getVisibility() == VISIBLE
+                        && mFolderName.getHeight() > 0 && mFolderName.getText().length() > 0) {
+                    labelReserve = mFolderName.getHeight()
+                            + Math.round(2f * getResources().getDisplayMetrics().density);
+                }
+                com.neoapps.neolauncher.liquid.LiquidFolderHelper.drawBigFolder(
+                        canvas, this, mInfo, labelReserve, getLiquidDrawCache());
+            }
+            super.dispatchDraw(canvas);
+            if (mBackgroundIsVisible) {
+                drawDot(canvas);
+            }
+            return;
+        }
+
         super.dispatchDraw(canvas);
 
         if (!mBackgroundIsVisible) return;
@@ -657,7 +732,20 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             return;
         }
 
-        if (!mBackground.drawingDelegated()) {
+        boolean useCompactLiquid = !isInAppDrawer()
+                && !mBackground.drawingDelegated()
+                && com.neoapps.neolauncher.liquid.LiquidGlassConfig.isLiquidFoldersEnabled();
+
+        if (useCompactLiquid) {
+            com.neoapps.neolauncher.liquid.LiquidFolderHelper.drawCompactLiquidFolderBackground(
+                    canvas,
+                    this,
+                    mBackground.getOffsetX(),
+                    mBackground.getOffsetY(),
+                    mBackground.getScaledRadius() * 2f,
+                    getLiquidDrawCache()
+            );
+        } else if (!mBackground.drawingDelegated()) {
             mBackground.drawBackground(canvas);
         }
 
@@ -665,7 +753,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
         mPreviewItemManager.draw(canvas);
 
-        if (!mBackground.drawingDelegated()) {
+        if (!useCompactLiquid && !mBackground.drawingDelegated()) {
             mBackground.drawBackgroundStroke(canvas);
         }
 
@@ -675,15 +763,20 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     public void drawDot(Canvas canvas) {
         if (!mForceHideDot && ((mDotInfo != null && mDotInfo.hasDot()) || mDotScale > 0)) {
             Rect iconBounds = mDotParams.iconBounds;
-            // FolderIcon draws the icon to be top-aligned (with padding) & horizontally-centered
-            int iconSize = mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx();
-            iconBounds.left = (getWidth() - iconSize) / 2;
-            iconBounds.right = iconBounds.left + iconSize;
-            iconBounds.top = getPaddingTop();
-            iconBounds.bottom = iconBounds.top + iconSize;
+            if (isBigFolder()) {
+                int inset = Math.round(6f * getResources().getDisplayMetrics().density);
+                iconBounds.set(inset, inset, getWidth() - inset, getHeight() - inset);
+            } else {
+                // FolderIcon draws the icon to be top-aligned (with padding) & horizontally-centered
+                int iconSize = mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx();
+                iconBounds.left = (getWidth() - iconSize) / 2;
+                iconBounds.right = iconBounds.left + iconSize;
+                iconBounds.top = getPaddingTop();
+                iconBounds.bottom = iconBounds.top + iconSize;
 
-            float iconScale = (float) mBackground.previewSize / iconSize;
-            Utilities.scaleRectAboutCenter(iconBounds, iconScale);
+                float iconScale = (float) mBackground.previewSize / iconSize;
+                Utilities.scaleRectAboutCenter(iconBounds, iconScale);
+            }
 
             // If we are animating to the accepting state, animate the dot out.
             NeoPrefs prefs = NeoPrefs.getInstance();
@@ -702,6 +795,12 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (isBigFolder()) {
+            setPadding(0, 0, 0, 0);
+            updateFolderLabelLayout();
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         if (!mInfo.useIconMode() && isInAppDrawer()) {
             DeviceProfile grid = mActivity.getDeviceProfile();
             int drawablePadding = grid.getAllAppsProfile().getIconDrawablePaddingPx();
@@ -769,6 +868,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     }
 
     public void onItemsChanged(boolean animate) {
+        if (mLiquidDrawCache != null) {
+            mLiquidDrawCache.clearIcons();
+        }
         if (mInfo.isCoverMode()) {
             onIconChanged();
         }

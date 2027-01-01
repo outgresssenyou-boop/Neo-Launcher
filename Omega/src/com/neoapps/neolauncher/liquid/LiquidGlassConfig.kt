@@ -22,6 +22,10 @@ object LiquidGlassConfig {
         runCatching { NeoPrefs.getInstance().liquidIconsEnabled.getValue() }.getOrDefault(false)
 
     @JvmStatic
+    fun isLiquidFoldersEnabled(): Boolean =
+        runCatching { NeoPrefs.getInstance().liquidFoldersEnabled.getValue() }.getOrDefault(false)
+
+    @JvmStatic
     fun isLiquidMonoIconsEnabled(): Boolean =
         runCatching { NeoPrefs.getInstance().liquidMonoIcons.getValue() }.getOrDefault(false)
 
@@ -35,5 +39,5 @@ object LiquidGlassConfig {
         LiquidGlassBackdropManager.sharpBitmap != null
 
     @JvmStatic
-    fun hasActiveGlassUi(): Boolean = isLiquidIconsEnabled()
+    fun hasActiveGlassUi(): Boolean = isLiquidIconsEnabled() || isLiquidFoldersEnabled()
 }

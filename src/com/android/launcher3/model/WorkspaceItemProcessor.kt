@@ -474,11 +474,13 @@ class WorkspaceItemProcessor(
         c.applyCommonProperties(collection)
         // Do not trim the folder label, as is was set by the user.
         collection.title = c.getString(c.mTitleIndex)
-        collection.spanX = 1
-        collection.spanY = 1
         if (collection is FolderInfo) {
+            collection.spanX = collection.spanX.coerceIn(1, 4)
+            collection.spanY = collection.spanY.coerceIn(1, 4)
             collection.options = c.options
         } else {
+            collection.spanX = 1
+            collection.spanY = 1
             // An app pair may be inside another folder, so it needs to preserve rank information.
             collection.rank = c.rank
         }

@@ -195,5 +195,42 @@ class OmegaShortcuts {
                     null
                 }
             }
+
+        val FOLDER_SIZE =
+            SystemShortcut.Factory<NeoLauncher> { launcher, itemInfo, originalView ->
+                val prefs = NeoPrefs.getInstance()
+                if (!prefs.desktopLock.getValue()
+                    && itemInfo is com.android.launcher3.model.data.FolderInfo
+                    && itemInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                ) {
+                    FolderSizeCycle(launcher, itemInfo, originalView)
+                } else {
+                    null
+                }
+            }
+    }
+
+    class FolderSizeCycle(
+        private val launcher: NeoLauncher,
+        private val folderInfo: com.android.launcher3.model.data.FolderInfo,
+        originalView: View,
+    ) : SystemShortcut<NeoLauncher>(
+        R.drawable.ic_edit_no_shadow,
+        when {
+            folderInfo.spanX <= 1 && folderInfo.spanY <= 1 -> R.string.liquid_folder_cycle_to_3x3
+            folderInfo.spanX >= 3 || folderInfo.spanY >= 3 -> R.string.liquid_folder_cycle_to_2x2
+            else -> R.string.liquid_folder_cycle_to_1x1
+        },
+        launcher,
+        folderInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View?) {
+            AbstractFloatingView.closeAllOpenViews(mTarget)
+            val (nextX, nextY) = com.neoapps.neolauncher.liquid.LiquidFolderHelper
+                .nextCycledFolderSpan(folderInfo.spanX, folderInfo.spanY)
+            com.neoapps.neolauncher.liquid.LiquidFolderHelper
+                .resizeFolderOnWorkspace(launcher, folderInfo, nextX, nextY)
+        }
     }
 }

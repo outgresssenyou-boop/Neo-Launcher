@@ -583,4 +583,15 @@
     <string name="liquid_wallpaper_toast_imported">リキッドガラス用壁紙を取り込みました</string>
     <string name="liquid_wallpaper_toast_failed">選択した画像を読み込めませんでした</string>
     <string name="liquid_wallpaper_toast_cleared">取り込んだ壁紙を解除しました</string>
+    <string name="title_liquid_folders">リキッドガラスフォルダ</string>
+    <string name="summary_liquid_folders">ホームのフォルダ（2×2・3×3の4アイコン大型フォルダ対応）と展開ウィンドウをリアルタイム屈折ガラス化</string>
+    <string name="liquid_folder_size_title">フォルダサイズ（ホーム表示）</string>
+    <string name="liquid_folder_size_1x1">1×1 標準</string>
+    <string name="liquid_folder_size_2x2">2×2 大</string>
+    <string name="liquid_folder_size_3x3">3×3 特大</string>
+    <string name="liquid_folder_cycle_to_3x3">3×3フォルダに拡大</string>
+    <string name="liquid_folder_cycle_to_2x2">2×2フォルダに変更</string>
+    <string name="liquid_folder_cycle_to_1x1">1×1標準に戻す</string>
+    <string name="liquid_folder_no_space">このページに十分な空きスペースがありません</string>
+    <string name="liquid_folder_desktop_only">ホーム画面上のフォルダのみサイズ変更できます</string>
 </resources>

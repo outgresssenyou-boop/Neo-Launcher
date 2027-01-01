@@ -96,6 +96,7 @@ fun DesktopPrefsPage() {
 
     val liquidGlassPrefs = listOf(
         prefs.liquidIconsEnabled,
+        prefs.liquidFoldersEnabled,
         prefs.liquidMonoIcons,
         prefs.liquidGlassOpacity,
     )
