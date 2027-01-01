@@ -335,7 +335,7 @@ data class WorkspaceProfile(
                             /* right */
                             desiredWorkspaceHorizontalMarginPx,
                             /* bottom */
-                            (hotseatBarSizePx + workspaceBottomPadding - insets.bottom),
+                            (max(0, hotseatBarSizePx - insets.bottom) + workspaceBottomPadding),
                         )
 
                     // In fixed Landscape we don't need padding on the side next to the cutout

@@ -417,7 +417,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         } else {
             lp.leftMargin = lp.rightMargin = 0;
             lp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
-            lp.bottomMargin = grid.hotseatBarSizePx;
+            lp.bottomMargin = grid.hotseatBarSizePx > 0 ? grid.hotseatBarSizePx : mInsets.bottom;
         }
         pageIndicatorContainer.setLayoutParams(lp);
     }
@@ -1646,8 +1646,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     public void showPageIndicatorAtCurrentScroll() {
         if (mPageIndicator != null) {
             mPageIndicator.setScroll(getScrollX(), computeMaxScroll());
-            boolean isDockEnabled = NeoPrefs.getInstance().getDockEnabled().getValue();
-            mPageIndicator.setVisibility(isDockEnabled ? VISIBLE : INVISIBLE);
+            boolean showIndicator = NeoPrefs.getInstance().getDockShowPageIndicator().getValue();
+            mPageIndicator.setVisibility(showIndicator ? VISIBLE : INVISIBLE);
         }
     }
 
@@ -3035,6 +3035,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     private boolean shouldUseHotseatAsDropLayout(DragObject dragObject) {
         if (mLauncher.getHotseat() == null
+                || mLauncher.getHotseat().getVisibility() != View.VISIBLE
                 || mLauncher.getHotseat().getShortcutsAndWidgets() == null
                 || isDragWidget(dragObject)) {
             return false;

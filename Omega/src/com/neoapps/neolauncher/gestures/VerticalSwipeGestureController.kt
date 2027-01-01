@@ -112,8 +112,10 @@ class VerticalSwipeGestureController(private val launcher: Launcher) : TouchCont
 
     private fun isOverHotseat(startY: Float): Boolean {
         val dp = launcher.deviceProfile
-        val hotseatHeight = dp.hotseatBarSizePx + dp.insets.bottom
-        return startY >= launcher.dragLayer.height - hotseatHeight
+        if (!com.neoapps.neolauncher.preferences.NeoPrefs.getInstance().dockEnabled.getValue() || dp.hotseatBarSizePx <= 0) {
+            return false
+        }
+        return startY >= launcher.dragLayer.height - dp.hotseatBarSizePx
     }
 
     private fun getSwipeDirection(ev: MotionEvent): Int {

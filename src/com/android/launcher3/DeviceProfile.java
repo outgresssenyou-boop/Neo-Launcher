@@ -145,6 +145,7 @@ public class DeviceProfile {
     // In portrait: size = height, in landscape: size = width
     public int hotseatBarSizePx;
     public int hotseatBarBottomSpacePx;
+    private int mBaseHotseatBarBottomSpacePx;
     public int hotseatQsbSpace;
     public int hotseatQsbWidth; // only used when isQsbInline
     public int hotseatBorderSpace;
@@ -399,6 +400,8 @@ public class DeviceProfile {
                 hotseatBarBottomSpacePx = hotseatBarBottomSpace;
             }
         }
+
+        mBaseHotseatBarBottomSpacePx = hotseatBarBottomSpacePx;
 
         if (mIsResponsiveGrid) {
             updateHotseatSizes(mResponsiveWorkspaceCellSpec.getIconSize());
@@ -679,7 +682,8 @@ public class DeviceProfile {
 
         // Ensure there is enough space for folder icons, which have a slightly larger radius.
         hotseatCellHeightPx = getIconSizeWithOverlap(hotseatIconSizePx);
-        hotseatBarBottomSpacePx *= prefs.getDockBottomPadding().getValue();
+        hotseatBarBottomSpacePx = Math.round(
+                mBaseHotseatBarBottomSpacePx * prefs.getDockBottomPadding().getValue());
 
         if (isVerticalBarLayout()) {
             hotseatBarSizePx = hotseatIconSizePx + getHotseatProfile().getBarEdgePaddingPx()

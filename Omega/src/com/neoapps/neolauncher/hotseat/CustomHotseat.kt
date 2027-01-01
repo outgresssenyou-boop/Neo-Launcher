@@ -104,7 +104,7 @@ open class CustomHotseat @JvmOverloads constructor(
             backgroundEnable = customBackground
             backgroundColor = AccentColorOption.fromString(color).accentColor
             hotseatEnabled = show
-            radius = dpToPx(if (dockRadius > -1) dockRadius else defaultRadius)
+            radius = if (dockRadius > -1) dpToPx(dockRadius) else defaultRadius
             if (hotseatEnabled) {
                 super.setVisibility(VISIBLE)
             } else {
@@ -118,8 +118,7 @@ open class CustomHotseat @JvmOverloads constructor(
         shadowBitmap = generateShadowBitmap()
         val shouldDraw = backgroundEnable && !launcher.deviceProfile.isVerticalBarLayout
         setWillNotDraw(!shouldDraw)
-        paint.color = backgroundColor
-
+        updatePaintAlpha()
         invalidate()
     }
 
@@ -130,7 +129,7 @@ open class CustomHotseat @JvmOverloads constructor(
     }
 
     override fun draw(canvas: Canvas) {
-        if (backgroundEnable) {
+        if (backgroundEnable && viewAlpha > 0.005f) {
             drawBackground(canvas)
         }
         super.draw(canvas)
@@ -139,21 +138,27 @@ open class CustomHotseat @JvmOverloads constructor(
     private fun drawBackground(canvas: Canvas) {
         val adjustmentX = left.toFloat() + translationX
         val adjustmentY = top.toFloat() + translationY
-        val left = 0f + adjustmentX
-        val top = -radius + adjustmentY
-        val right = width.toFloat() + adjustmentX
-        val bottom = height * 2f + adjustmentY
+        val rectLeft = adjustmentX
+        val rectTop = adjustmentY
+        val rectRight = width.toFloat() + adjustmentX
+        val rectBottom = height.toFloat() + radius + adjustmentY
         canvas.withTranslation(-adjustmentX, -adjustmentY) {
-            drawRoundRect(left, top, right, bottom, radius, radius, paint)
-            shadowHelper.paint.alpha = (viewAlpha * 255).toInt()
+            drawRoundRect(rectLeft, rectTop, rectRight, rectBottom, radius, radius, paint)
+            shadowHelper.paint.alpha = (viewAlpha * 255).roundToInt().coerceIn(0, 255)
             shadowHelper.drawVerticallyStretched(
                 shadowBitmap, this,
-                left - shadowBlur,
-                top - shadowBlur,
-                right + shadowBlur,
-                bottom
+                rectLeft - shadowBlur,
+                rectTop - shadowBlur,
+                rectRight + shadowBlur,
+                rectBottom
             )
         }
+    }
+
+    private fun updatePaintAlpha() {
+        val baseAlpha = android.graphics.Color.alpha(backgroundColor)
+        val scaledAlpha = (baseAlpha * viewAlpha).roundToInt().coerceIn(0, 255)
+        paint.color = setColorAlphaBound(backgroundColor, scaledAlpha)
     }
 
     private fun setBgColor() {
@@ -162,11 +167,18 @@ open class CustomHotseat @JvmOverloads constructor(
                 noAlphaBgColor.getColor(),
                 (bgAlpha * viewAlpha * 255).roundToInt()
             )
-        paint.color = bgColor
+        updatePaintAlpha()
         invalidate()
     }
+
     override fun setAlpha(alpha: Float) {
-        shortcutsAndWidgets.alpha = alpha
+        val clamped = alpha.coerceIn(0f, 1f)
+        shortcutsAndWidgets.alpha = clamped
+        if (viewAlpha != clamped) {
+            viewAlpha = clamped
+            updatePaintAlpha()
+            invalidate()
+        }
     }
 
     override fun getAlpha(): Float {

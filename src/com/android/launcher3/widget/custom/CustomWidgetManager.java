@@ -71,6 +71,10 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
     private static final String[] BUILTIN_NEO_WIDGET_PLUGINS = new String[] {
             "com.neoapps.neolauncher.htc.HtcFlipClockWidgetPlugin",
             "com.neoapps.neolauncher.htc.HtcForecastWidgetPlugin",
+            "com.neoapps.neolauncher.liquid.LiquidClockWidgetPlugin",
+            "com.neoapps.neolauncher.liquid.LiquidMemoWidgetPlugin",
+            "com.neoapps.neolauncher.liquid.LiquidAiWidgetPlugin",
+            "com.neoapps.neolauncher.liquid.LiquidWeatherWidgetPlugin",
     };
 
     private final Context mContext;

@@ -88,10 +88,31 @@ object LiquidFolderHelper {
     }
 
     /**
-     * Draws a full-span `2×2` or `3×3` folder on the Workspace:
+     * Computes the centered 1:1 square plate rect inside a big folder's cell bounds so
+     * portrait launcher grids (where cellHeight > cellWidth) never stretch folders vertically.
+     */
+    @JvmStatic
+    fun computeBigFolderPlateRect(
+        widthPx: Float,
+        heightPx: Float,
+        density: Float,
+        outRect: RectF,
+    ) {
+        val outerInset = 5f * density
+        val availW = (widthPx - outerInset * 2f).coerceAtLeast(16f)
+        val availH = (heightPx - outerInset * 2f).coerceAtLeast(16f)
+        val side = min(availW, availH)
+        val left = (widthPx - side) * 0.5f
+        val top = (heightPx - side) * 0.5f
+        outRect.set(left, top, left + side, top + side)
+    }
+
+    /**
+     * Draws a full-span `2×2` or `3×2` (or legacy `3×3`) folder on the Workspace as a balanced
+     * 1:1 square plate:
      * - Outer AGSL Liquid Glass plate (or sleek dark translucent glass if Liquid Folders is OFF)
-     * - 2×2 grid of up to 4 large icons (each wrapped in its own AGSL water-droplet chip when
-     *   Liquid Folders is ON)
+     * - Tightly spaced 2×2 grid of up to 4 large icons (each wrapped in its own AGSL water-droplet
+     *   chip when Liquid Folders is ON)
      */
     @JvmStatic
     fun drawBigFolder(
@@ -106,13 +127,11 @@ object LiquidFolderHelper {
         if (w <= 4f || h <= 4f) return
 
         val density = folderIcon.resources.displayMetrics.density.coerceAtLeast(1f)
-        val isThreeByThree = info.spanX >= 3 || info.spanY >= 3
-        val outerInset = (if (isThreeByThree) 6f else 5f) * density
-        val plateLeft = outerInset
-        val plateTop = outerInset
-        val plateW = (w - outerInset * 2f).coerceAtLeast(16f)
-        val plateH = (h - outerInset * 2f).coerceAtLeast(16f)
-        val plateCorner = (if (isThreeByThree) 26f else 22f) * density
+        computeBigFolderPlateRect(w, h, density, cache.fallbackRect)
+        val plateLeft = cache.fallbackRect.left
+        val plateTop = cache.fallbackRect.top
+        val plateSide = cache.fallbackRect.width()
+        val plateCorner = (plateSide * 0.24f).coerceIn(18f * density, 38f * density)
 
         folderIcon.getLocationInWindow(cache.loc)
         val winX = cache.loc[0].toFloat()
@@ -125,8 +144,8 @@ object LiquidFolderHelper {
                 canvas = canvas,
                 left = plateLeft,
                 top = plateTop,
-                width = plateW,
-                height = plateH,
+                width = plateSide,
+                height = plateSide,
                 cornerRadiusPx = plateCorner,
                 windowOriginX = winX + plateLeft,
                 windowOriginY = winY + plateTop,
@@ -134,18 +153,14 @@ object LiquidFolderHelper {
                 tintColor = 0xFF161D2B.toInt(),
             )
         } else {
-            drawNeutralGlassBox(canvas, plateLeft, plateTop, plateW, plateH, plateCorner, density, cache)
+            drawNeutralGlassBox(canvas, plateLeft, plateTop, plateSide, plateSide, plateCorner, density, cache)
         }
 
-        // 2×2 grid inside the outer plate showing up to 4 items.
-        val innerPad = (if (isThreeByThree) 13f else 9f) * density
-        val slotGap = (if (isThreeByThree) 10f else 7f) * density
-        val gridW = (plateW - innerPad * 2f - slotGap).coerceAtLeast(8f)
-        val gridH = (plateH - innerPad * 2f - slotGap).coerceAtLeast(8f)
-        val cellW = gridW * 0.5f
-        val cellH = gridH * 0.5f
-        val chipSize = min(cellW, cellH).coerceAtLeast(12f)
-        val chipCorner = chipSize * 0.27f
+        // Tightly balanced 2×2 square grid inside the 1:1 square outer plate showing up to 4 items.
+        val innerPad = plateSide * 0.092f
+        val slotGap = plateSide * 0.068f
+        val chipSize = ((plateSide - innerPad * 2f - slotGap) * 0.5f).coerceAtLeast(12f)
+        val chipCorner = chipSize * 0.29f
 
         val contents = info.getContents()
         val visibleCount = min(4, contents.size)
@@ -154,10 +169,8 @@ object LiquidFolderHelper {
         for (slot in 0 until visibleCount) {
             val row = slot / 2
             val col = slot % 2
-            val cellLeft = plateLeft + innerPad + col * (cellW + slotGap)
-            val cellTop = plateTop + innerPad + row * (cellH + slotGap)
-            val chipLeft = cellLeft + (cellW - chipSize) * 0.5f
-            val chipTop = cellTop + (cellH - chipSize) * 0.5f
+            val chipLeft = plateLeft + innerPad + col * (chipSize + slotGap)
+            val chipTop = plateTop + innerPad + row * (chipSize + slotGap)
 
             if (liquidOn) {
                 cache.chipPainters[slot].draw(
@@ -371,11 +384,11 @@ object LiquidFolderHelper {
         return true
     }
 
-    /** Cycles folder size on long-press shortcut: 1×1 → 3×3 → 2×2 → 1×1. */
+    /** Cycles folder size on long-press shortcut: 1×1 → 2×2 → 3×2 → 1×1. */
     @JvmStatic
     fun nextCycledFolderSpan(currentSpanX: Int, currentSpanY: Int): Pair<Int, Int> = when {
-        currentSpanX <= 1 && currentSpanY <= 1 -> 3 to 3
-        currentSpanX >= 3 || currentSpanY >= 3 -> 2 to 2
+        currentSpanX <= 1 && currentSpanY <= 1 -> 2 to 2
+        currentSpanX == 2 && currentSpanY == 2 -> 3 to 2
         else -> 1 to 1
     }
 
