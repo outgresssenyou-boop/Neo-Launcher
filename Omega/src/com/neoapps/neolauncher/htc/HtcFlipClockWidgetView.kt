@@ -190,13 +190,15 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
                 addAction(Intent.ACTION_DATE_CHANGED)
             }
-            androidx.core.content.ContextCompat.registerReceiver(
-                context,
-                timeReceiver,
-                filter,
-                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
-            receiverRegistered = true
+            receiverRegistered = runCatching {
+                androidx.core.content.ContextCompat.registerReceiver(
+                    context.applicationContext,
+                    timeReceiver,
+                    filter,
+                    androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                true
+            }.getOrDefault(false)
         }
         HtcWeatherRepository.addListener(context, this)
         syncTime(animate = false)
@@ -204,7 +206,7 @@ class HtcFlipClockWidgetView(context: Context) : View(context), HtcWeatherReposi
 
     override fun onDetachedFromWindow() {
         if (receiverRegistered) {
-            runCatching { context.unregisterReceiver(timeReceiver) }
+            runCatching { context.applicationContext.unregisterReceiver(timeReceiver) }
             receiverRegistered = false
         }
         hourState.animator?.cancel()

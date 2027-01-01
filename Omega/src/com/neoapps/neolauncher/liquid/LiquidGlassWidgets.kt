@@ -153,20 +153,23 @@ class LiquidClockWidgetView(context: Context) : LiquidGlassPlateView(context) {
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
                 addAction(Intent.ACTION_DATE_CHANGED)
             }
-            ContextCompat.registerReceiver(
-                context,
-                timeReceiver,
-                filter,
-                ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
-            receiverRegistered = true
+            val registered = runCatching {
+                ContextCompat.registerReceiver(
+                    context.applicationContext,
+                    timeReceiver,
+                    filter,
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                true
+            }.getOrDefault(false)
+            receiverRegistered = registered
         }
         invalidate()
     }
 
     override fun onDetachedFromWindow() {
         if (receiverRegistered) {
-            runCatching { context.unregisterReceiver(timeReceiver) }
+            runCatching { context.applicationContext.unregisterReceiver(timeReceiver) }
             receiverRegistered = false
         }
         super.onDetachedFromWindow()

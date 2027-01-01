@@ -495,23 +495,36 @@ public abstract class DragView<T extends Context & ActivityContext> extends Fram
      */
     public void detachContentView(boolean reattachToPreviousParent) {
         if (mContent != null && mContentViewParent != null && mContentViewInParentViewIndex >= 0) {
-            Picture picture = new Picture();
-            mContent.draw(picture.beginRecording(mWidth, mHeight));
-            picture.endRecording();
-            View view = new View(mActivity);
-            view.setBackground(new PictureDrawable(picture));
-            view.measure(makeMeasureSpec(mWidth, EXACTLY), makeMeasureSpec(mHeight, EXACTLY));
-            view.layout(mContent.getLeft(), mContent.getTop(),
-                    mContent.getRight(), mContent.getBottom());
-            setClipToOutline(mContent.getClipToOutline());
-            setOutlineProvider(mContent.getOutlineProvider());
-            addViewInLayout(view, indexOfChild(mContent), mContent.getLayoutParams(), true);
+            if (mWidth > 0 && mHeight > 0) {
+                Picture picture = new Picture();
+                try {
+                    mContent.draw(picture.beginRecording(mWidth, mHeight));
+                } catch (Throwable ignored) {
+                    // Prevent custom/third-party widget draw failures from crashing drag cleanup.
+                } finally {
+                    picture.endRecording();
+                }
+                View view = new View(mActivity);
+                view.setBackground(new PictureDrawable(picture));
+                view.measure(makeMeasureSpec(mWidth, EXACTLY), makeMeasureSpec(mHeight, EXACTLY));
+                view.layout(mContent.getLeft(), mContent.getTop(),
+                        mContent.getRight(), mContent.getBottom());
+                setClipToOutline(mContent.getClipToOutline());
+                setOutlineProvider(mContent.getOutlineProvider());
+                int childIdx = indexOfChild(mContent);
+                if (childIdx >= 0) {
+                    addViewInLayout(view, childIdx, mContent.getLayoutParams(), true);
+                }
+            }
 
             removeViewInLayout(mContent);
             mContent.setVisibility(INVISIBLE);
             mContent.setLayoutParams(mContentViewLayoutParams);
-            if (reattachToPreviousParent) {
-                mContentViewParent.addView(mContent, mContentViewInParentViewIndex);
+            if (reattachToPreviousParent && mContent.getParent() == null) {
+                int safeIndex = Math.min(
+                        mContentViewInParentViewIndex,
+                        mContentViewParent.getChildCount());
+                mContentViewParent.addView(mContent, safeIndex);
             }
             mContentViewParent = null;
             mContentViewInParentViewIndex = -1;

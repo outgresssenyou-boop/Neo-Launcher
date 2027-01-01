@@ -1497,6 +1497,9 @@ public class Launcher extends StatefulActivity<LauncherState>
             LauncherAppWidgetInfo launcherInfo,
             CellPos presenterPos) {
         CellLayout cellLayout = getCellLayout(launcherInfo.container, presenterPos.screenId);
+        if (launcherHostView == null || cellLayout == null) {
+            return;
+        }
         // We should wait until launcher is not animating to show resize frame so that
         // {@link View#hasIdentityMatrix()} returns true (no scale effect) from CellLayout and
         // Workspace (they are widget's parent view). Otherwise widget's
@@ -1509,10 +1512,14 @@ public class Launcher extends StatefulActivity<LauncherState>
             mStateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
                 @Override
                 public void onStateTransitionComplete(LauncherState finalState) {
-                    if ((mPrevLauncherState == SPRING_LOADED || mPrevLauncherState == EDIT_MODE)
-                            && finalState == NORMAL) {
-                        AppWidgetResizeFrame.showForWidget(launcherHostView, cellLayout);
+                    if (finalState == NORMAL || !launcherHostView.isAttachedToWindow()) {
                         mStateManager.removeStateListener(this);
+                        if ((mPrevLauncherState == SPRING_LOADED || mPrevLauncherState == EDIT_MODE)
+                                && finalState == NORMAL
+                                && launcherHostView.isAttachedToWindow()
+                                && cellLayout.isAttachedToWindow()) {
+                            AppWidgetResizeFrame.showForWidget(launcherHostView, cellLayout);
+                        }
                     }
                 }
             });
