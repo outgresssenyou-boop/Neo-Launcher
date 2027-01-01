@@ -105,14 +105,15 @@ object Workspace3DTransformer {
                     translationX = tx,
                     translationY = ty,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 9.5f,
+                    cameraDistanceMultiplier = 2.8f,
                     shadeProgress = (p * 0.72f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
 
             Workspace3DEffect.CUBE_OUTSIDE -> {
+                // Hinge edge bulges forward toward viewer; outer edge recedes strongly into depth.
                 val pivotX = if (p >= 0f) width else 0f
-                val maxAngle = (72f * clampedIntensity).coerceAtMost(88f)
+                val maxAngle = (74f * clampedIntensity).coerceAtMost(88f)
                 val rotY = -maxAngle * p.coerceIn(-1f, 1f)
                 val clampedAbs = absP.coerceAtMost(1f)
                 val scale = (1f - 0.06f * sin(clampedAbs * PI).toFloat() * clampedIntensity)
@@ -125,18 +126,19 @@ object Workspace3DTransformer {
                     scaleX = scale,
                     scaleY = scale,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 10.5f,
+                    cameraDistanceMultiplier = 2.5f,
                     shadeProgress = (p * 0.85f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
 
             Workspace3DEffect.CUBE_INSIDE -> {
+                // Hinge edge sinks away into the room corner; outer edge looms closer toward viewer.
                 val pivotX = if (p >= 0f) width else 0f
-                val maxAngle = (66f * clampedIntensity).coerceAtMost(84f)
+                val maxAngle = (68f * clampedIntensity).coerceAtMost(84f)
                 val rotY = maxAngle * p.coerceIn(-1f, 1f)
                 val clampedAbs = absP.coerceAtMost(1f)
-                val scale = (1f - 0.08f * sin(clampedAbs * PI).toFloat() * clampedIntensity)
-                    .coerceAtLeast(0.80f)
+                val scale = (1f - 0.14f * sin(clampedAbs * PI).toFloat() * clampedIntensity)
+                    .coerceAtLeast(0.76f)
                 val alpha = (1f - 0.18f * clampedAbs).coerceIn(0.60f, 1f)
                 PageTransform3D(
                     pivotX = pivotX,
@@ -145,7 +147,7 @@ object Workspace3DTransformer {
                     scaleX = scale,
                     scaleY = scale,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 11f,
+                    cameraDistanceMultiplier = 3.1f,
                     shadeProgress = (-p * 0.80f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
@@ -168,7 +170,7 @@ object Workspace3DTransformer {
                     scaleY = scale,
                     translationX = tx,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 9.0f,
+                    cameraDistanceMultiplier = 2.7f,
                     shadeProgress = (clampedP * 0.78f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
@@ -191,7 +193,7 @@ object Workspace3DTransformer {
                     scaleY = scale,
                     translationY = ty,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 10.5f,
+                    cameraDistanceMultiplier = 3.2f,
                     shadeProgress = (clampedP * 0.55f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
@@ -214,7 +216,7 @@ object Workspace3DTransformer {
                         scaleY = scale,
                         translationX = tx,
                         alpha = alpha,
-                        cameraDistanceMultiplier = 10f,
+                        cameraDistanceMultiplier = 3.0f,
                         shadeProgress = (clampedP * 0.90f * clampedIntensity).coerceIn(-1f, 1f),
                     )
                 } else {
@@ -228,7 +230,7 @@ object Workspace3DTransformer {
                         scaleY = 1f,
                         translationX = 0f,
                         alpha = 1f,
-                        cameraDistanceMultiplier = 10f,
+                        cameraDistanceMultiplier = 3.0f,
                         shadeProgress = (clampedP * 0.30f * clampedIntensity).coerceIn(-1f, 1f),
                     )
                 }
@@ -251,7 +253,7 @@ object Workspace3DTransformer {
                     scaleY = scale,
                     translationX = tx,
                     alpha = alpha,
-                    cameraDistanceMultiplier = 12f,
+                    cameraDistanceMultiplier = 3.5f,
                     shadeProgress = (clampedP * 1.4f * clampedIntensity).coerceIn(-1f, 1f),
                 )
             }
@@ -291,8 +293,9 @@ object Workspace3DTransformer {
             intensity = intensity,
         )
 
-        val density = page.resources.displayMetrics.density.coerceAtLeast(1f)
-        page.cameraDistance = width * t.cameraDistanceMultiplier * density
+        // View.setCameraDistance expects pixels directly; width is already in pixels,
+        // so multiplying by density again flattened perspective ~3x too far away.
+        page.cameraDistance = width * t.cameraDistanceMultiplier
         page.pivotX = t.pivotX
         page.pivotY = t.pivotY
         page.rotationX = t.rotationX

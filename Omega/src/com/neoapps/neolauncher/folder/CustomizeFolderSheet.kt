@@ -203,8 +203,43 @@ fun CustomizeFolderView(
         )
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (folderInfo.container == com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+                var currentSpanX by remember(folderInfo.id) { mutableStateOf(folderInfo.spanX) }
+                var currentSpanY by remember(folderInfo.id) { mutableStateOf(folderInfo.spanY) }
+                Text(
+                    text = stringResource(R.string.liquid_folder_size_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val options = listOf(
+                        Triple(1, 1, stringResource(R.string.liquid_folder_size_1x1)),
+                        Triple(2, 2, stringResource(R.string.liquid_folder_size_2x2)),
+                        Triple(3, 3, stringResource(R.string.liquid_folder_size_3x3)),
+                    )
+                    options.forEach { (sx, sy, label) ->
+                        val selected = currentSpanX == sx && currentSpanY == sy
+                        androidx.compose.material3.FilterChip(
+                            selected = selected,
+                            onClick = {
+                                if (com.neoapps.neolauncher.liquid.LiquidFolderHelper
+                                        .resizeFolderOnWorkspace(launcher, folderInfo, sx, sy)
+                                ) {
+                                    currentSpanX = folderInfo.spanX
+                                    currentSpanY = folderInfo.spanY
+                                }
+                            },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
             ComposeSwitchView(
                 title = stringResource(R.string.folder_cover_mode),
                 summary = stringResource(R.string.folder_cover_mode_desc),

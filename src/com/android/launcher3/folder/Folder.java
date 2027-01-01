@@ -2144,16 +2144,35 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return mFolderName.getText().toString();
     }
 
+    private com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter mLiquidFolderPainter;
+    private final int[] mLiquidFolderLoc = new int[2];
+
+    private void drawFolderPanelBackground(Canvas canvas) {
+        if (com.neoapps.neolauncher.liquid.LiquidGlassConfig.isLiquidFoldersEnabled()) {
+            if (mLiquidFolderPainter == null) {
+                mLiquidFolderPainter = new com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter(
+                        com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter.Mode.PLATE);
+            }
+            if (mFolderName != null) {
+                mFolderName.setTextColor(android.graphics.Color.WHITE);
+            }
+            com.neoapps.neolauncher.liquid.LiquidFolderHelper.drawExpandedFolderBackground(
+                    canvas, this, mLiquidFolderPainter, mLiquidFolderLoc, getCornerRadius());
+        } else {
+            mBackground.draw(canvas);
+        }
+    }
+
     @Override
     protected void dispatchDraw(Canvas canvas) {
         if (mClipPath != null) {
             int count = canvas.save();
             canvas.clipPath(mClipPath);
-            mBackground.draw(canvas);
+            drawFolderPanelBackground(canvas);
             canvas.restoreToCount(count);
             super.dispatchDraw(canvas);
         } else {
-            mBackground.draw(canvas);
+            drawFolderPanelBackground(canvas);
             super.dispatchDraw(canvas);
         }
     }

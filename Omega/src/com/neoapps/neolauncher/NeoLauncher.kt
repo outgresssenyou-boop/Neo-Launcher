@@ -285,6 +285,9 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     private fun invalidateTreeRecursive(group: ViewGroup) {
         for (i in 0 until group.childCount) {
             val child = group.getChildAt(i)
+            if (child is com.android.launcher3.folder.FolderIcon) {
+                child.invalidate()
+            }
             if (child is ViewGroup) {
                 invalidateTreeRecursive(child)
             } else {
@@ -575,6 +578,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
             Stream.of(
                 mHotseatPredictionController,
                 OmegaShortcuts.CUSTOMIZE,
+                OmegaShortcuts.FOLDER_SIZE,
                 OmegaShortcuts.APP_UNINSTALL
             )
         )

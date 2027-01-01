@@ -801,4 +801,15 @@
     <string name="liquid_wallpaper_toast_imported">Liquid Glass wallpaper imported</string>
     <string name="liquid_wallpaper_toast_failed">Could not load the selected image</string>
     <string name="liquid_wallpaper_toast_cleared">Imported wallpaper removed</string>
+    <string name="title_liquid_folders">Liquid Glass Folders</string>
+    <string name="summary_liquid_folders">Render home folders (including 2×2 / 3×3 4-icon folders) and expanded folder popups with real-time Liquid Glass</string>
+    <string name="liquid_folder_size_title">Home folder size</string>
+    <string name="liquid_folder_size_1x1">1×1</string>
+    <string name="liquid_folder_size_2x2">2×2</string>
+    <string name="liquid_folder_size_3x3">3×3</string>
+    <string name="liquid_folder_cycle_to_3x3">Expand to 3×3 folder</string>
+    <string name="liquid_folder_cycle_to_2x2">Resize to 2×2 folder</string>
+    <string name="liquid_folder_cycle_to_1x1">Shrink to 1×1 folder</string>
+    <string name="liquid_folder_no_space">Not enough free space on this home screen page</string>
+    <string name="liquid_folder_desktop_only">Only home screen folders can be resized</string>
 </resources>

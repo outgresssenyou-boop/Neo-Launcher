@@ -184,10 +184,9 @@ class Workspace3DTiltController(
         }
 
         val intensity = launcher.prefs.desktop3DIntensity.getValue().coerceIn(0.3f, 1.5f)
-        val density = workspace.resources.displayMetrics.density.coerceAtLeast(1f)
         val w = workspace.width.toFloat()
         if (w > 0f) {
-            workspace.cameraDistance = w * 14f * density
+            workspace.cameraDistance = w * 4.5f
             workspace.pivotX = w * 0.5f
             workspace.pivotY = workspace.height * 0.5f
         }

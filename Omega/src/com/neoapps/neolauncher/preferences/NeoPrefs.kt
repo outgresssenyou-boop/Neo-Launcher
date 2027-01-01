@@ -704,6 +704,17 @@ class NeoPrefs private constructor(val context: Context) {
         },
     )
 
+    val liquidFoldersEnabled = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.LIQUID_FOLDERS_ENABLED,
+        titleId = R.string.title_liquid_folders,
+        summaryId = R.string.summary_liquid_folders,
+        defaultValue = false,
+        onChange = {
+            com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.notifyAppearanceChanged()
+        },
+    )
+
     val liquidMonoIcons = BooleanPref(
         dataStore = dataStore,
         key = PrefKey.LIQUID_MONO_ICONS,

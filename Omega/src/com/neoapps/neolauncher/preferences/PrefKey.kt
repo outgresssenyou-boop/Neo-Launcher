@@ -93,6 +93,7 @@ object PrefKey {
 
     // Liquid Glass
     val LIQUID_ICONS_ENABLED = booleanPreferencesKey("liquid_icons_enabled")
+    val LIQUID_FOLDERS_ENABLED = booleanPreferencesKey("liquid_folders_enabled")
     val LIQUID_MONO_ICONS = booleanPreferencesKey("liquid_mono_icons")
     val LIQUID_GLASS_OPACITY = floatPreferencesKey("liquid_glass_opacity")
 
