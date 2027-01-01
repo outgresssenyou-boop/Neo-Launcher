@@ -91,25 +91,31 @@ class LiquidGlassSurfacePainter(
         val gen = LiquidGlassBackdropManager.generation
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            canvas.isHardwareAccelerated &&
             sharp != null &&
+            !sharp.isRecycled &&
             blurred != null &&
+            !blurred.isRecycled &&
             viewW > 0 &&
             viewH > 0
         ) {
             if (ensureShaderBound(sharp, blurred, viewW, viewH, gen)) {
-                drawAgsl(
-                    canvas = canvas,
-                    left = left,
-                    top = top,
-                    width = width,
-                    height = height,
-                    cornerRadiusPx = r,
-                    originX = windowOriginX - LiquidGlassBackdropManager.viewportOriginX,
-                    originY = windowOriginY - LiquidGlassBackdropManager.viewportOriginY,
-                    opacity = alpha,
-                    tintColor = tintColor,
-                )
-                return
+                val drawn = runCatching {
+                    drawAgsl(
+                        canvas = canvas,
+                        left = left,
+                        top = top,
+                        width = width,
+                        height = height,
+                        cornerRadiusPx = r,
+                        originX = windowOriginX - LiquidGlassBackdropManager.viewportOriginX,
+                        originY = windowOriginY - LiquidGlassBackdropManager.viewportOriginY,
+                        opacity = alpha,
+                        tintColor = tintColor,
+                    )
+                    true
+                }.getOrDefault(false)
+                if (drawn) return
             }
         }
 

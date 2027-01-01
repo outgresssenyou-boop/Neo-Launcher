@@ -227,7 +227,12 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
         } else {
             mDeferUpdatesUntilMillis = 0;
             if (mReapplyOnResumeUpdates) {
-                updateAppWidget(mLastRemoteViews);
+                mReapplyOnResumeUpdates = false;
+                AppWidgetProviderInfo info = getAppWidgetInfo();
+                boolean isCustom = info instanceof LauncherAppWidgetProviderInfo p && p.isCustomWidget();
+                if (!isCustom || mLastRemoteViews != null) {
+                    updateAppWidget(mLastRemoteViews);
+                }
             }
         }
     }

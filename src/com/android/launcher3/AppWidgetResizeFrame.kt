@@ -568,11 +568,13 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         launcher.dragController.removeDragListener(this)
         // We are done with resizing the widget. Save the widget size & position to LauncherModel
         resizeWidgetIfNeeded(true)
-        launcher.statsLogManager
-            .logger()
-            .withInstanceId(logInstanceId)
-            .withItemInfo(widgetView.tag as ItemInfo)
-            .log(LauncherEvent.LAUNCHER_WIDGET_RESIZE_COMPLETED)
+        (widgetView.tag as? ItemInfo)?.let { itemInfo ->
+            launcher.statsLogManager
+                .logger()
+                .withInstanceId(logInstanceId)
+                .withItemInfo(itemInfo)
+                .log(LauncherEvent.LAUNCHER_WIDGET_RESIZE_COMPLETED)
+        }
     }
 
     private fun onTouchUp() {
@@ -1000,10 +1002,20 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
          * @param cellLayout is the cellLayout in which the widget is placed.
          */
         @JvmStatic
-        fun showForWidget(widget: LauncherAppWidgetHostView?, cellLayout: CellLayout) {
+        fun showForWidget(widget: LauncherAppWidgetHostView?, cellLayout: CellLayout?) {
             // If widget is not added to view hierarchy, we cannot show resize frame at correct
             // location
-            if (widget == null || widget.parent == null) return
+            if (widget == null ||
+                cellLayout == null ||
+                widget.parent == null ||
+                !widget.isAttachedToWindow ||
+                !cellLayout.isAttachedToWindow ||
+                widget.layoutParams !is CellLayoutLayoutParams ||
+                widget.appWidgetInfo !is LauncherAppWidgetProviderInfo ||
+                widget.tag !is LauncherAppWidgetInfo
+            ) {
+                return
+            }
 
             val activityContext = cellLayout.mActivity
             val dragLayer = activityContext.dragLayer as DragLayer

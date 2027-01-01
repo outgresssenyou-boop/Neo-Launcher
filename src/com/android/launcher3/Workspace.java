@@ -2590,11 +2590,14 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     }
 
                     // If we can't find a drop location, we return the item to its original position
-                    CellLayoutLayoutParams lp = (CellLayoutLayoutParams) cell.getLayoutParams();
-                    mTargetCell[0] = lp.getCellX();
-                    mTargetCell[1] = lp.getCellY();
-                    CellLayout layout = (CellLayout) cell.getParent().getParent();
-                    layout.markCellsAsOccupiedForView(cell);
+                    if (cell.getLayoutParams() instanceof CellLayoutLayoutParams lp) {
+                        mTargetCell[0] = lp.getCellX();
+                        mTargetCell[1] = lp.getCellY();
+                    }
+                    CellLayout layout = getParentCellLayoutForView(cell);
+                    if (layout != null) {
+                        layout.markCellsAsOccupiedForView(cell);
+                    }
                 }
             } else {
                 // When drag is cancelled, reattach content view back to its original parent.
@@ -2602,7 +2605,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     d.dragView.detachContentView(/* reattachToPreviousParent= */ true);
 
                     final CellLayout cellLayout = getParentCellLayoutForView(cell);
-                    boolean pageIsVisible = isVisible(cellLayout);
+                    boolean pageIsVisible = cellLayout != null && isVisible(cellLayout);
 
                     if (pageIsVisible) {
                         onCompleteRunnable = getWidgetResizeFrameRunnable(options,
@@ -2611,7 +2614,17 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
             }
 
-            final CellLayout parent = (CellLayout) cell.getParent().getParent();
+            final CellLayout parent = getParentCellLayoutForView(cell);
+            if (parent == null) {
+                d.deferDragViewCleanupPostAnimation = false;
+                if (cell != null) {
+                    cell.setVisibility(VISIBLE);
+                }
+                if (!mLauncher.isInState(EDIT_MODE)) {
+                    mLauncher.getStateManager().goToState(NORMAL, SPRING_LOADED_EXIT_DELAY);
+                }
+                return;
+            }
             if (d.dragView.hasDrawn()) {
                 if (droppedOnOriginalCellDuringTransition) {
                     // Animate the item to its original position, while simultaneously exiting
@@ -2636,8 +2649,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     return;
                 }
                 final ItemInfo info = (ItemInfo) cell.getTag();
-                boolean isWidget = info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
-                        || info.itemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET;
+                boolean isWidget = info != null
+                        && (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                        || info.itemType == LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET);
                 if (isWidget && dropTargetLayout != null) {
                     // animate widget to a valid place
                     int animationType = resizeOnDrop ? ANIMATE_INTO_POSITION_AND_RESIZE :
