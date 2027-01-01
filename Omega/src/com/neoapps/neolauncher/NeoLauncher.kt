@@ -234,6 +234,63 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
                 openSpbCarousel3D()
             }
         }
+
+        // Mount Liquid Glass wallpaper backdrop behind DragLayer for pixel-accurate AGSL refraction.
+        val root = rootView
+        if (root != null && liquidBackdropView == null) {
+            val backdrop = com.neoapps.neolauncher.liquid.LiquidWallpaperBackdropView(this)
+            val lp = com.android.launcher3.InsettableFrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ).apply {
+                ignoreInsets = true
+            }
+            root.addView(backdrop, 0, lp)
+            liquidBackdropView = backdrop
+        }
+        com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.addListener(liquidBackdropListener)
+        com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.ensureLoadedAsync(this)
+
+        workspace?.setOnScrollChangeListener { _, _, _, _, _ ->
+            if (com.neoapps.neolauncher.liquid.LiquidGlassConfig.hasActiveGlassUi()) {
+                invalidateVisibleLiquidGlassViews()
+            }
+        }
+    }
+
+    private var liquidBackdropView: com.neoapps.neolauncher.liquid.LiquidWallpaperBackdropView? = null
+    private val liquidBackdropListener =
+        object : com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.Listener {
+            override fun onLiquidBackdropChanged() {
+                invalidateVisibleLiquidGlassViews()
+            }
+        }
+
+    fun invalidateVisibleLiquidGlassViews() {
+        val ws = workspace
+        if (ws != null) {
+            val current = ws.currentPage
+            for (p in (current - 1).coerceAtLeast(0)..(current + 1).coerceAtMost(ws.pageCount - 1)) {
+                val page = ws.getPageAt(p) as? ViewGroup ?: continue
+                invalidateTreeRecursive(page)
+            }
+        }
+        val hs = hotseat as? ViewGroup
+        if (hs != null) {
+            invalidateTreeRecursive(hs)
+        }
+        liquidBackdropView?.invalidate()
+    }
+
+    private fun invalidateTreeRecursive(group: ViewGroup) {
+        for (i in 0 until group.childCount) {
+            val child = group.getChildAt(i)
+            if (child is ViewGroup) {
+                invalidateTreeRecursive(child)
+            } else {
+                child.invalidate()
+            }
+        }
     }
 
     override fun onStateSetStart(state: LauncherState) {
@@ -592,6 +649,8 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
             unlockReceiverRegistered = false
         }
         tiltController.setActive(false)
+        com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.removeListener(liquidBackdropListener)
+        liquidBackdropView = null
         prefs.unregisterCallback()
     }
 

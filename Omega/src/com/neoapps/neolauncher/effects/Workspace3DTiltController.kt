@@ -161,6 +161,10 @@ class Workspace3DTiltController(
         currentRollNormalized = normRoll
         currentPitchNormalized = normPitch
 
+        com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.updateTilt(
+            normPitch * 6f,
+            normRoll * 6f,
+        )
         onTiltUpdated?.invoke(normRoll, normPitch)
 
         val workspace = launcher.workspace ?: return

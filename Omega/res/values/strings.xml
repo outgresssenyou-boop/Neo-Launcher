@@ -784,4 +784,21 @@
     <string name="htc_scene_thunderstorm">Thunderstorm (Lightning)</string>
     <string name="htc_scene_snow">Snowfall</string>
     <string name="htc_scene_clear_night">Starry Night (Moon &amp; Shooting Stars)</string>
+
+    <!-- Liquid Glass (Step 1: Backdrop, Liquid Icons & White Mono Icons) -->
+    <string name="cat_desktop_liquid_glass">Liquid Glass</string>
+    <string name="title_liquid_icons">Liquid Glass App Icons</string>
+    <string name="summary_liquid_icons">Render real-time convex water-droplet glass refraction behind home &amp; dock icons</string>
+    <string name="title_liquid_mono_icons">White Monochrome Icons</string>
+    <string name="summary_liquid_mono_icons">Automatically convert all app icons into frosted-white monochrome silhouettes</string>
+    <string name="title_liquid_glass_opacity">Glass Intensity &amp; Refraction</string>
+    <string name="liquid_wallpaper_card_title">Wallpaper for Liquid Glass</string>
+    <string name="liquid_wallpaper_pick">Choose wallpaper from photos</string>
+    <string name="liquid_wallpaper_clear">Remove</string>
+    <string name="liquid_wallpaper_sync_home">Also apply to Android Home wallpaper</string>
+    <string name="liquid_wallpaper_status_active">Real-time AGSL refraction: Active (%1$dx%2$d)</string>
+    <string name="liquid_wallpaper_status_missing">No wallpaper loaded yet — pick a photo to enable real-time refraction</string>
+    <string name="liquid_wallpaper_toast_imported">Liquid Glass wallpaper imported</string>
+    <string name="liquid_wallpaper_toast_failed">Could not load the selected image</string>
+    <string name="liquid_wallpaper_toast_cleared">Imported wallpaper removed</string>
 </resources>

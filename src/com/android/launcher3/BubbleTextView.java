@@ -881,13 +881,57 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         return highLimit;
     }
 
+    private com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter mLiquidChipPainter;
+    private final Rect mLiquidChipBounds = new Rect();
+    private final int[] mLiquidChipLoc = new int[2];
+
+    private void drawLiquidGlassChipIfNeeded(Canvas canvas) {
+        if (!mIsIconVisible || mIcon == null) {
+            return;
+        }
+        if (mDisplay != DISPLAY_WORKSPACE && mDisplay != DISPLAY_FOLDER) {
+            return;
+        }
+        if (!com.neoapps.neolauncher.liquid.LiquidGlassConfig.isLiquidIconsEnabled()) {
+            return;
+        }
+        getIconBounds(mLiquidChipBounds);
+        if (mLiquidChipBounds.isEmpty()) {
+            return;
+        }
+        if (mLiquidChipPainter == null) {
+            mLiquidChipPainter = new com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter(
+                    com.neoapps.neolauncher.liquid.LiquidGlassSurfacePainter.Mode.CHIP);
+        }
+        getLocationInWindow(mLiquidChipLoc);
+        final int scrollX = getScrollX();
+        final int scrollY = getScrollY();
+        final float w = mLiquidChipBounds.width();
+        final float h = mLiquidChipBounds.height();
+        final float cornerRadius = Math.min(w, h) * 0.27f;
+        mLiquidChipPainter.draw(
+                canvas,
+                mLiquidChipBounds.left + scrollX,
+                mLiquidChipBounds.top + scrollY,
+                w,
+                h,
+                cornerRadius,
+                mLiquidChipLoc[0] + mLiquidChipBounds.left,
+                mLiquidChipLoc[1] + mLiquidChipBounds.top,
+                com.neoapps.neolauncher.liquid.LiquidGlassConfig.getGlassOpacity(),
+                0xFF1A2230
+        );
+    }
+
     @SuppressWarnings("wrongcall")
     protected void drawWithoutDot(Canvas canvas) {
+        drawLiquidGlassChipIfNeeded(canvas);
         super.onDraw(canvas);
     }
 
     @Override
     public void onDraw(Canvas canvas) {
+        drawLiquidGlassChipIfNeeded(canvas);
         super.onDraw(canvas);
         drawDotIfNecessary(canvas);
         drawRunningAppIndicatorIfNecessary(canvas);

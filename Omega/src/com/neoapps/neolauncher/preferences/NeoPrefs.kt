@@ -692,6 +692,44 @@ class NeoPrefs private constructor(val context: Context) {
         },
     )
 
+    // Liquid Glass
+    val liquidIconsEnabled = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.LIQUID_ICONS_ENABLED,
+        titleId = R.string.title_liquid_icons,
+        summaryId = R.string.summary_liquid_icons,
+        defaultValue = false,
+        onChange = {
+            com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.notifyAppearanceChanged()
+        },
+    )
+
+    val liquidMonoIcons = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.LIQUID_MONO_ICONS,
+        titleId = R.string.title_liquid_mono_icons,
+        summaryId = R.string.summary_liquid_mono_icons,
+        defaultValue = false,
+        onChange = {
+            onChangeCallback?.reloadGrid()
+            onChangeCallback?.reloadModel()
+        },
+    )
+
+    val liquidGlassOpacity = FloatPref(
+        dataStore = dataStore,
+        key = PrefKey.LIQUID_GLASS_OPACITY,
+        titleId = R.string.title_liquid_glass_opacity,
+        defaultValue = 0.88f,
+        minValue = 0.25f,
+        maxValue = 1.0f,
+        steps = 15,
+        specialOutputs = { "${(it * 100).roundToInt()}%" },
+        onChange = {
+            com.neoapps.neolauncher.liquid.LiquidGlassBackdropManager.notifyAppearanceChanged()
+        },
+    )
+
     // Dock
     var dockEnabled = BooleanPref(
         dataStore = dataStore,

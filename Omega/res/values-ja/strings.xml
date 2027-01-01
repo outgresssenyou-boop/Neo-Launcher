@@ -566,4 +566,21 @@
     <string name="htc_scene_thunderstorm">雷雨（稲妻＋フラッシュ）</string>
     <string name="htc_scene_snow">雪（結晶・降雪）</string>
     <string name="htc_scene_clear_night">星空（三日月＋流れ星）</string>
+
+    <!-- Liquid Glass (Step 1: Backdrop, Liquid Icons & White Mono Icons) -->
+    <string name="cat_desktop_liquid_glass">リキッドガラス (Liquid Glass)</string>
+    <string name="title_liquid_icons">リキッドガラスアイコン</string>
+    <string name="summary_liquid_icons">ホーム・ドックのアプリアイコン背面にリアルタイム水滴ガラス屈折を描画</string>
+    <string name="title_liquid_mono_icons">白モノクロアイコン</string>
+    <string name="summary_liquid_mono_icons">すべてのアプリアイコンを自動で白い単色フロストシルエットに変換</string>
+    <string name="title_liquid_glass_opacity">ガラスの濃さ・屈折強度</string>
+    <string name="liquid_wallpaper_card_title">リキッドガラス用壁紙</string>
+    <string name="liquid_wallpaper_pick">写真から壁紙を選ぶ</string>
+    <string name="liquid_wallpaper_clear">解除</string>
+    <string name="liquid_wallpaper_sync_home">Androidのホーム壁紙にも同時に反映</string>
+    <string name="liquid_wallpaper_status_active">AGSL実時間屈折：有効 (%1$d×%2$d)</string>
+    <string name="liquid_wallpaper_status_missing">未設定（写真を選ぶと本物の実時間屈折が有効になります）</string>
+    <string name="liquid_wallpaper_toast_imported">リキッドガラス用壁紙を取り込みました</string>
+    <string name="liquid_wallpaper_toast_failed">選択した画像を読み込めませんでした</string>
+    <string name="liquid_wallpaper_toast_cleared">取り込んだ壁紙を解除しました</string>
 </resources>

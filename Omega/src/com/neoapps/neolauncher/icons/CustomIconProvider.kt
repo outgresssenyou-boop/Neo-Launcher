@@ -154,7 +154,7 @@ class CustomIconProvider @JvmOverloads @Inject constructor(
 
     override fun updateSystemState() {
         super.updateSystemState()
-        mSystemState += ",${iconPackPref.getValue()},$themedIconsEnabled"
+        mSystemState += ",${iconPackPref.getValue()},$themedIconsEnabled,${prefs.liquidMonoIcons.getValue()}"
     }
     private fun resolveIconEntry(componentName: ComponentName, user: UserHandle): IconEntry? {
         val componentKey = ComponentKey(componentName, user)
@@ -237,7 +237,15 @@ class CustomIconProvider @JvmOverloads @Inject constructor(
 
         val iconPackIcon = iconPackEntry?.let { iconPackProvider.getDrawable(it, iconDpi, user) }
 
-        return themedIcon ?: iconPackIcon ?: super.getIcon(info, appInfo, iconDpi)
+        val resolved = themedIcon ?: iconPackIcon ?: super.getIcon(info, appInfo, iconDpi)
+        return if (prefs.liquidMonoIcons.getValue()) {
+            runCatching {
+                com.neoapps.neolauncher.liquid.LiquidMonoIconRenderer
+                    .toAdaptiveWhiteMonoDrawable(context, resolved)
+            }.getOrDefault(resolved)
+        } else {
+            resolved
+        }
     }
 
     companion object {
